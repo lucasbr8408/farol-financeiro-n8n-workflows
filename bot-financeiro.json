@@ -1,0 +1,2602 @@
+{
+  "name": "TCC-BotFinanceiro-v3-FINAL",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "webhook",
+        "options": {},
+        "responseMode": "responseNode"
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        2416,
+        3008
+      ],
+      "id": "b82aebf4-904e-4828-9e13-44382388b4bc",
+      "name": "Webhook",
+      "webhookId": "4ca3390d-5fbb-4cc7-899e-7b6defaadabd"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "session",
+              "value": "={{ $json.body.session }}",
+              "type": "string"
+            },
+            {
+              "id": "a2",
+              "name": "chatId",
+              "value": "={{ $json.body.payload.from }}",
+              "type": "string"
+            },
+            {
+              "id": "a3",
+              "name": "pushName",
+              "value": "={{ $json.body.payload._data.Info.PushName }}",
+              "type": "string"
+            },
+            {
+              "id": "a4",
+              "name": "message",
+              "value": "={{ $json.body.payload.body }}",
+              "type": "string"
+            },
+            {
+              "id": "a5",
+              "name": "fromMe",
+              "value": "={{ $json.body.payload.fromMe }}",
+              "type": "boolean"
+            },
+            {
+              "id": "a6",
+              "name": "event",
+              "value": "={{ $json.body.event }}",
+              "type": "string"
+            },
+            {
+              "id": "a7",
+              "name": "payload_id",
+              "value": "={{ $json.body.payload.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2624,
+        3008
+      ],
+      "id": "59cae331-e34c-4c60-9e49-0b5bc49eadec",
+      "name": "Dados"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.event }}",
+              "rightValue": "message",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "c3",
+              "leftValue": "={{ $json.chatId }}",
+              "rightValue": "@g.us",
+              "operator": {
+                "type": "string",
+                "operation": "notContains"
+              }
+            },
+            {
+              "id": "c4",
+              "leftValue": "={{ $json.chatId }}",
+              "rightValue": "status@broadcast",
+              "operator": {
+                "type": "string",
+                "operation": "notContains"
+              }
+            },
+            {
+              "id": "c-nonempty",
+              "leftValue": "={{ $json.message }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "c-not-from-me",
+              "leftValue": "={{ $json.fromMe }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2816,
+        3008
+      ],
+      "id": "0cc61542-7df9-450d-9b74-bb23b55e92f8",
+      "name": "Filtro Mensagem"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "c10",
+              "leftValue": "={{ $json.chatId }}",
+              "rightValue": "AUTHORIZED_NUMBER_1",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "c-test-bypass",
+              "leftValue": "={{ $json.payload_id }}",
+              "rightValue": "TEST_",
+              "operator": {
+                "type": "string",
+                "operation": "startsWith"
+              }
+            },
+            {
+              "id": "c11",
+              "leftValue": "={{ $json.chatId }}",
+              "rightValue": "AUTHORIZED_NUMBER_2",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "c12",
+              "leftValue": "={{ $json.chatId }}",
+              "rightValue": "AUTHORIZED_ID_1",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "c-tester-1",
+              "leftValue": "={{ $json.chatId }}",
+              "rightValue": "AUTHORIZED_NUMBER_3",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "c-tester-2",
+              "leftValue": "={{ $json.chatId }}",
+              "rightValue": "AUTHORIZED_NUMBER_4",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "c-tester-a-lid-full",
+              "leftValue": "={{ $json.chatId }}",
+              "rightValue": "AUTHORIZED_LID_1",
+              "operator": {
+                "operation": "contains",
+                "type": "string"
+              }
+            },
+            {
+              "id": "c-tester-b-lid",
+              "leftValue": "={{ $json.chatId }}",
+              "operator": {
+                "operation": "contains",
+                "type": "string"
+              },
+              "rightValue": "AUTHORIZED_LID_2"
+            }
+          ],
+          "combinator": "or"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        3024,
+        3008
+      ],
+      "id": "10217971-0ffb-49d1-bb76-4e43f22995c9",
+      "name": "Filtro Numero Autorizado"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "usuarios",
+        "returnAll": false,
+        "limit": 1,
+        "filterType": "manual",
+        "matchType": "anyFilter",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id_whatsapp",
+              "condition": "eq",
+              "keyValue": "={{ $('Dados').item.json.chatId }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        3216,
+        3008
+      ],
+      "id": "6a62507e-d24b-433e-82de-917077f6360c",
+      "name": "Buscar Usuario",
+      "continueOnFail": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "placeholder-supa-01",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "c5",
+              "leftValue": "={{ $json.id_whatsapp }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        3424,
+        3008
+      ],
+      "id": "a8111fb4-a7e4-4eb3-9f7f-229de7fee3e5",
+      "name": "Usuario Existe?"
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "tableId": "usuarios",
+        "dataToSend": "defineBelow",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "id_whatsapp",
+              "fieldValue": "={{ $('Dados').item.json.chatId }}"
+            },
+            {
+              "fieldId": "nome",
+              "fieldValue": "={{ $('Dados').item.json.pushName }}"
+            },
+            {
+              "fieldId": "nivel",
+              "fieldValue": "leigo"
+            },
+            {
+              "fieldId": "historico_conversa",
+              "fieldValue": "={{ [] }}"
+            },
+            {
+              "fieldId": "ativo",
+              "fieldValue": "={{ true }}"
+            },
+            {
+              "fieldId": "estado_ferramenta",
+              "fieldValue": ""
+            },
+            {
+              "fieldId": "onboarding_completo",
+              "fieldValue": "={{ false }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        3504,
+        3312
+      ],
+      "id": "989ed45e-ac2f-4aa0-a954-cc15298d2a8d",
+      "name": "Criar Usuario",
+      "continueOnFail": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "placeholder-supa-01",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const dados = $('Dados').item.json;\nconst msg = (dados.message || '').trim().toLowerCase();\nconst msgOriginal = (dados.message || '').trim();\n\n// ── Perfil do usuário (vem de Buscar Usuario OU Criar Usuario) ──\nlet perfil = {};\ntry { perfil = $('Buscar Usuario').item.json; } catch(e) {}\ntry { if (!perfil.id_whatsapp) perfil = $('Criar Usuario').item.json; } catch(e) {}\n\nconst nivel = perfil.nivel || 'leigo';\nconst nome = perfil.nome || 'Usuario';\nconst ultimaNoticia = perfil.ultima_noticia_enviada || '';\nconst ultimaNoticiaTimestamp = perfil.ultima_noticia_timestamp || null;\nconst estadoFerramenta = perfil.estado_ferramenta || '';\nconst onboardingCompleto = perfil.onboarding_completo === true || perfil.onboarding_completo === 'true';\nconst pontuacaoAtual = parseInt(perfil.quiz_pontuacao_mensal || 0);\n\n// ── Saudação personalizada por horário (M-02) ──\nconst horaBrasilia = new Date(new Date().toLocaleString(\"en-US\", {timeZone: \"America/Sao_Paulo\"})).getHours();\nconst saudacao = horaBrasilia < 12 ? 'Bom dia' : horaBrasilia < 18 ? 'Boa tarde' : 'Boa noite';\n\n// ── Detecta modo teste (Test UI envia payload.id começando com TEST_) ──\nconst isTestMode = (dados.payload_id || '').startsWith('TEST_');\n\n// ── Taxa Selic dinâmica (Banco Central) ──\nlet taxaSelicMensal = 0.008333;\nlet taxaSelicAnualPct = 10.0;\ntry {\n  const selicRaw = $('Buscar Taxa Selic').item.json;\n  let selicStr = '';\n  if (Array.isArray(selicRaw) && selicRaw[0]) { selicStr = selicRaw[0].valor; }\n  else if (selicRaw && selicRaw.valor) { selicStr = selicRaw.valor; }\n  if (selicStr) {\n    taxaSelicAnualPct = parseFloat(selicStr);\n    taxaSelicMensal = Math.pow(1 + taxaSelicAnualPct / 100, 1 / 12) - 1;\n  }\n} catch(e) {}\nconst taxaPoupancaMensal = taxaSelicAnualPct > 8.5 ? 0.005 : taxaSelicMensal * 0.7;\n\n// ═══ TABELA REGRESSIVA DE IR E IOF — Renda Fixa Brasileira ═══\nfunction calcularIR(dias) {\n  if (dias <= 180)  return 0.225;\n  if (dias <= 360)  return 0.200;\n  if (dias <= 720)  return 0.175;\n  return 0.150;\n}\nfunction calcularIOF(dias) {\n  const tabelaIOF = [0,96,93,90,86,83,80,76,73,70,66,63,60,56,53,50,46,43,40,36,33,30,26,23,20,16,13,10,6,3,0];\n  if (dias <= 0) return 0.96;\n  if (dias >= 30) return 0;\n  return tabelaIOF[Math.min(dias, 30)] / 100;\n}\nfunction calcularRendimentoLiquido(valorInicial, rendimentoBruto, dias) {\n  const iof = calcularIOF(dias);\n  const ir  = calcularIR(dias);\n  const baseIR = rendimentoBruto * (1 - iof);\n  const impostoIR = baseIR * ir;\n  const rendimentoLiquido = rendimentoBruto - (rendimentoBruto * iof) - impostoIR;\n  return {\n    rendimento_bruto: parseFloat(rendimentoBruto.toFixed(2)),\n    iof_pct: parseFloat((iof * 100).toFixed(1)),\n    iof_valor: parseFloat((rendimentoBruto * iof).toFixed(2)),\n    ir_pct: parseFloat((ir * 100).toFixed(1)),\n    ir_valor: parseFloat(impostoIR.toFixed(2)),\n    rendimento_liquido: parseFloat(rendimentoLiquido.toFixed(2)),\n    montante_liquido: parseFloat((valorInicial + rendimentoLiquido).toFixed(2))\n  };\n}\n// ════════════════════════════════════════════════════════════\n\n// ── Histórico ──\nlet historico = [];\ntry { historico = JSON.parse(perfil.historico_conversa || '[]'); } catch(e) {}\n\nlet contextoHistorico = '(inicio de conversa)';\nif (historico.length > 0) {\n  contextoHistorico = historico.slice(-10).map(m =>\n    (m.role === 'user' ? 'Usuario' : 'Farol') + ': ' + m.content\n  ).join('\\n');\n}\n\nlet ultimoTurno = '';\nif (historico.length >= 2) {\n  const ultUser = historico.filter(m => m.role === 'user').slice(-1)[0];\n  const ultBot  = historico.filter(m => m.role === 'assistant').slice(-1)[0];\n  if (ultUser && ultBot) {\n    ultimoTurno = 'Ultima pergunta: ' + ultUser.content + '\\nUltima resposta: ' + ultBot.content;\n  }\n}\n\n// ── Modo notícia (janela 2h) ──\nlet modoNoticia = false;\nif (ultimaNoticia && ultimaNoticiaTimestamp) {\n  const diffHoras = (new Date() - new Date(ultimaNoticiaTimestamp)) / 3600000;\n  if (diffHoras <= 2) modoNoticia = true;\n}\n\n// ═══════════════════════════════════════════════════════\n// CLASSIFICAÇÃO INTELIGENTE — saída do Classificador IA\n// ═══════════════════════════════════════════════════════\nlet classif = null;\nlet classificadorFalhou = false;\ntry {\n  const classifOutput = $('Classificador IA').item.json;\n  if (classifOutput.error) {\n    // Node crashed — continueOnFail ativado (M-10: logging de erro)\n    classificadorFalhou = true;\n  } else {\n    const rawText = classifOutput.text || '';\n    const jsonStr = rawText.replace(/```json\\n?/g,'').replace(/```\\n?/g,'').trim();\n    classif = JSON.parse(jsonStr);\n  }\n} catch(e) { classif = null; classificadorFalhou = true; }\n\nfunction detectarIntencaoFallback(msg, msgOrig) {\n  if (msg === '/menu' || msg === 'menu' || msg === '/ferramentas' || msg === 'ferramentas') return 'MENU';\n  if (msg === '/status' || msg === 'status') return 'STATUS';\n  if (msg === '/nivel' || msg === 'nivel') return 'DEFINIR_NIVEL';\n  if (msg === '/quiz' || msg === 'quiz') return 'QUIZ';\n  if (msg === '/resumo' || msg === 'resumo' || msg === 'resumo semanal') return 'RESUMO_SEMANAL';\n  if (!onboardingCompleto && historico.length === 0) return 'ONBOARDING';\n  if (estadoFerramenta && estadoFerramenta !== '') return 'FERRAMENTA_ATIVA_LEGADO';\n  if (['1','2','3','4','5','6','juros compostos','comparador','planejador de metas','parcelas','dicionario'].includes(msg)) return 'INICIAR_FERRAMENTA_LEGADO';\n  if (['leigo','intermediario','avancado'].includes(msg.replace(/[^a-z]/g,''))) return 'SALVAR_NIVEL';\n  // M-32: Padrões regex — fallback inteligente quando Classificador IA falha\n  // Usa msgOrig (com acentos) para melhor matching; fallback para msg (lower) se ausente\n  const o = msgOrig || msg;\n  if (/\\/historico|meu hist[oó]rico|hist[oó]rico de conversa|o que conversei|minhas perguntas/i.test(o)) return 'RESUMO_PESSOAL';\n  if (/d[oó]lar|c[âa]mbio|euro|libra esterlina|taxa de c[âa]mbio|moeda estrangeira/i.test(o)) return 'RESUMO_SEMANAL';\n  if (/bovespa|ibovespa|bolsa de valores|a[çc][oõ]es da bolsa|mercado de a[çc][oõ]es/i.test(o)) return 'RESUMO_SEMANAL';\n  if (/o que [eé]|o que significa|significado|defini[çc][aã]o|glossar|conceito de|explique o que|o que quer dizer|para que serve/i.test(o)) return 'GLOSSARIO';\n  // M-32 (complemento): padrões adicionais para PARCELAS, METAS, JUROS e COMPARADOR\n  if (/parcela|financiamento|carn[eê]|presta[çc][aã]o|financiar|pagar em|vezes sem juros|entrada e parcela/i.test(o)) return 'PARCELAS';\n  if (/poupar|guardar dinheiro|reserva de emerg[eê]ncia|economizar|juntar dinheiro|meta (de )?poupan[çc]a|meta financeira|sonho de consumo|quanto (eu )?preciso (poupar|guardar|juntar)/i.test(o)) return 'METAS';\n  if (/juros|rendimento|rentabilidade|render|capitaliza[çc][aã]o|montante (final|acumulado)|quanto (fica|rende|vai render|vai acumular)/i.test(o)) return 'JUROS_COMPOSTOS';\n  if (/compar(ar|e|a[çc][aã]o)|qual (é |e )?melhor|selic (ou|vs) cdb|cdb (ou|vs) poupan[çc]a|poupan[çc]a (ou|vs)|diferença entre (selic|cdb|poupan[çc]a|lca|lci|tesouro)/i.test(o)) return 'COMPARADOR';\n  return 'CONVERSA';\n}\n\nlet intencao = classif ? classif.intencao : detectarIntencaoFallback(msg, msgOriginal);\nlet toolName  = classif ? (classif.ferramenta || '') : '';\nlet parametros = classif ? (classif.parametros || {}) : {};\nlet tomEmocional = classif ? (classif.tom_emocional || 'neutro') : 'neutro';\n\n// M-27: Confidence score — baixa confiança redireciona para AI Agent (CONVERSA)\nconst confiancaClassif = classif ? (classif.confianca || 80) : 0;\nconst intencaoProtegida = ['STATUS','MENU','ESQUECER','TROCAR_NIVEL','DEFINIR_NIVEL',\n  'SALVAR_NIVEL','FEEDBACK','RESUMO_PESSOAL','QUIZ','ONBOARDING'].includes(intencao);\nif (classif && confiancaClassif < 70 && !intencaoProtegida) {\n  // Classificador incerto → delegar ao AI Agent (CONVERSA) para resposta mais assertiva\n  intencao = 'CONVERSA';\n}\n\n// Override por estado ativo (BUG-1 fix): se usuário está em fluxo multi-turn, forçar intenção\nif (estadoFerramenta === 'aguardando_feedback' && !['ESQUECER', 'MENU', '/menu'].includes(msg)) {\n  intencao = 'FEEDBACK';\n}\n\n// Overrides: comandos explícitos sempre têm prioridade\nif (msg === '/menu' || msg === 'menu') intencao = 'MENU';\nif (msg === '/status' || msg === 'status') intencao = 'STATUS';\nif (msg === '/ajuda' || msg === 'ajuda' || msg === '/help') intencao = 'MENU'; // M-01: /ajuda → MENU\n// M-05: /nivel <nivel> → TROCAR_NIVEL direto (sem menu intermediário)\nif (msg.startsWith('/nivel ')) {\n  const nivelArg = msg.replace('/nivel ', '').replace(/[^a-z]/g,'');\n  if (['leigo','intermediario','avancado'].includes(nivelArg)) {\n    intencao = 'TROCAR_NIVEL';\n    if (!classif) classif = { parametros: {} };\n    if (!classif.parametros) classif.parametros = {};\n    classif.parametros.nivel_novo = nivelArg;\n  }\n}\nif (msg === '/esquecer' || msg === 'esquecer') { intencao = 'ESQUECER'; } // BUG-9: intercept antes do estadoFerramenta\nif (!onboardingCompleto && historico.length === 0) intencao = 'ONBOARDING';\n\n// Mapeamento numérico legado\nif (['1','juros compostos'].includes(msg) && intencao !== 'FERRAMENTA') { intencao = 'FERRAMENTA'; toolName = 'JUROS_COMPOSTOS'; }\nif (['2','comparador'].includes(msg) && intencao !== 'FERRAMENTA') { intencao = 'FERRAMENTA'; toolName = 'COMPARADOR'; }\nif (['3','planejador de metas','metas'].includes(msg) && intencao !== 'FERRAMENTA') { intencao = 'FERRAMENTA'; toolName = 'METAS'; }\nif (['4','parcelas'].includes(msg) && intencao !== 'FERRAMENTA') { intencao = 'FERRAMENTA'; toolName = 'PARCELAS'; }\nif (['5','dicionario'].includes(msg) && intencao !== 'FERRAMENTA') { intencao = 'GLOSSARIO'; toolName = 'DICIONARIO'; }\nif (['6','resumo semanal','resumo'].includes(msg) && intencao !== 'FERRAMENTA') { intencao = 'RESUMO_SEMANAL'; }\nif (['leigo','intermediario','avancado'].includes(msg.replace(/[^a-z]/g,''))) intencao = 'SALVAR_NIVEL';\n\n// M-32: Regex fallback para ferramentas — só ativado quando Classificador IA falhou\n// Usa msgOriginal (com acentos/pontuação) para matching mais preciso\n// Só substitui 'CONVERSA' — nunca sobreescreve intenção já detectada\nif (!classif && intencao === 'CONVERSA') {\n  const o32 = msgOriginal;\n  if (/\\b(parcela[s]?|financiamento|financiar|carn[eê]|presta[cç][aã]o|presta[cç][oõ]es|cons[oó]rcio|financiado|financiada)\\b/i.test(o32)) {\n    intencao = 'FERRAMENTA'; toolName = 'PARCELAS';\n  } else if (/\\b(poupar|poupan[cç]a|guardar dinheiro|reserva de emerg[eê]ncia|economizar|juntar dinheiro|meta financeira|objetivo financeiro|guardar para|juntando para)\\b/i.test(o32)) {\n    intencao = 'FERRAMENTA'; toolName = 'METAS';\n  } else if (/\\b(juros compostos?|quanto vai render|quanto vou ter|quanto render[aá]|simular investimento|corre[cç][aã]o monet[aá]ria|rendimento do investimento)\\b/i.test(o32)) {\n    intencao = 'FERRAMENTA'; toolName = 'JUROS_COMPOSTOS';\n  } else if (/\\b(comparar|qual [eé] melhor|onde investir|melhor investimento|selic vs|cdb vs|poupan[cç]a vs|tesouro vs|compara[cç][aã]o de investimento)\\b/i.test(o32)) {\n    intencao = 'FERRAMENTA'; toolName = 'COMPARADOR';\n  }\n}\n\n// ════════════════════════════════════════════════════\n// NOVO: Handler de resposta de QUIZ\n// Se o usuário está no estado QUIZ_AGUARDA_RESPOSTA,\n// valida a resposta contra o gabarito e calcula pontos.\n// ════════════════════════════════════════════════════\nlet pontuacaoNova = pontuacaoAtual;\nlet quizRespondido = false;\nlet respostaQuiz = '';\n\nif (estadoFerramenta) {\n  try {\n    const est = JSON.parse(estadoFerramenta);\n    if (est.tool === 'QUIZ_AGUARDA_RESPOSTA' && est.gabarito) {\n      const respostaUsuario = msg.replace(/[^a-d]/g,'').toUpperCase();\n      const gab = est.gabarito;\n      if (respostaUsuario.length >= 3) {\n        const acertos = [\n          respostaUsuario[0] === gab.p1,\n          respostaUsuario[1] === gab.p2,\n          respostaUsuario[2] === gab.p3\n        ];\n        const totalAcertos = acertos.filter(Boolean).length;\n        pontuacaoNova = pontuacaoAtual + totalAcertos;\n        quizRespondido = true;\n        respostaQuiz = '*Resultado do Quiz Semanal* 🎯\\n\\n' +\n          'Questão 1: ' + (acertos[0] ? '✅ Acertou' : '❌ Errou (gabarito: *' + gab.p1 + '*)') + '\\n' +\n          'Questão 2: ' + (acertos[1] ? '✅ Acertou' : '❌ Errou (gabarito: *' + gab.p2 + '*)') + '\\n' +\n          'Questão 3: ' + (acertos[2] ? '✅ Acertou' : '❌ Errou (gabarito: *' + gab.p3 + '*)') + '\\n\\n' +\n          'Você acertou *' + totalAcertos + ' de 3* e ganhou *' + totalAcertos + ' pontos* 🏆\\n' +\n          'Pontuação no mês: *' + pontuacaoNova + '*\\n\\n' +\n          '_O ranking mensal sai no dia 1. Aguarde o próximo quiz no domingo 20h!_';\n        intencao = 'QUIZ_RESPONDIDO';\n      }\n    }\n  } catch(e) {}\n}\n\n// ════════════════════════════════════════════════════\n// ONE-SHOT PARAMETER EXTRACTION\n// ════════════════════════════════════════════════════\nlet calculoResultado = null;\nlet proximoEstado = '';\nlet respostaToolDireta = '';\n\nconst calcImediato = classif && classif.calculo_imediato === true && intencao === 'FERRAMENTA';\n\n\n// ════════════════════════════════════════════════════\n// Handler: /esquecer — LGPD Art. 18 (direito de exclusão)\n// ════════════════════════════════════════════════════\nif (estadoFerramenta) {\n  try {\n    const est = JSON.parse(estadoFerramenta);\n    if (est.tool === 'ESQUECER_CONFIRMA') {\n      const confirmou = msg.replace(/[^a-z]/g,'') === 'confirmar';\n      if (confirmou) {\n        intencao = 'EXECUTAR_ESQUECER';\n      } else {\n        respostaToolDireta = '❌ *Exclusão cancelada.*\\n\\nSeus dados continuam seguros no Farol Financeiro. Se precisar de ajuda, é só chamar!';\n        proximoEstado = '';\n      }\n    }\n  } catch(e) {}\n}\n\nif (intencao === 'ESQUECER' && !respostaToolDireta) {\n  respostaToolDireta = '⚠️ *Solicitação de exclusão de dados — LGPD Art. 18*\\n\\nVocê está prestes a excluir permanentemente todos os seus dados do Farol Financeiro:\\n• Histórico de conversas\\n• Perfil e nível definido\\n• Pontuações do quiz\\n• Registro de interações\\n\\nEssa ação _não pode ser desfeita._\\n\\nPara confirmar, responda exatamente: *CONFIRMAR*\\nPara cancelar, envie qualquer outra mensagem.';\n  proximoEstado = JSON.stringify({ tool: 'ESQUECER_CONFIRMA' });\n}\n\n// ── M-09: Prefixo de empatia para tom URGENTE em respostas diretas ──\nconst prefixoUrgencia = tomEmocional === 'urgente'\n  ? '💙 Entendo que a situação está difícil — vamos resolver isso juntos.\\n\\n'\n  : '';\n\nif (quizRespondido) {\n  respostaToolDireta = respostaQuiz;\n  proximoEstado = '';  // limpa o estado do quiz\n\n} else if (calcImediato) {\n  const p = parametros;\n\n  if (toolName === 'JUROS_COMPOSTOS' && p.valor != null && p.taxa != null && p.meses != null) {\n    const taxa = p.taxa / 100;\n    const montante = p.valor * Math.pow(1 + taxa, p.meses);\n    const jurosGanhos = montante - p.valor;\n    calculoResultado = {\n      tipo: 'JUROS_COMPOSTOS',\n      valor_inicial: p.valor,\n      taxa_mensal: p.taxa,\n      periodo_meses: p.meses,\n      montante_final: parseFloat(montante.toFixed(2)),\n      juros_ganhos: parseFloat(jurosGanhos.toFixed(2)),\n      rentabilidade_total: parseFloat(((jurosGanhos / p.valor) * 100).toFixed(2))\n    };\n    proximoEstado = '';\n\n  } else if (toolName === 'COMPARADOR' && p.valor != null && p.meses != null) {\n    const v = p.valor;\n    const meses = p.meses;\n    const dias = meses * 30;\n    const rendBrutoSelic = v * Math.pow(1 + taxaSelicMensal, meses) - v;\n    const rendBrutoCDB   = rendBrutoSelic;\n    const rendBrutoPoup  = v * Math.pow(1 + taxaPoupancaMensal, meses) - v;\n    const liquidoSelic = calcularRendimentoLiquido(v, rendBrutoSelic, dias);\n    const liquidoCDB   = calcularRendimentoLiquido(v, rendBrutoCDB,   dias);\n    const liquidoPoup  = { rendimento_bruto: parseFloat(rendBrutoPoup.toFixed(2)), iof_pct: 0, iof_valor: 0, ir_pct: 0, ir_valor: 0, rendimento_liquido: parseFloat(rendBrutoPoup.toFixed(2)), montante_liquido: parseFloat((v + rendBrutoPoup).toFixed(2)) };\n    calculoResultado = {\n      tipo: 'COMPARADOR',\n      valor_inicial: v,\n      periodo_meses: meses,\n      dias_corridos: dias,\n      aliquota_ir_aplicada: calcularIR(dias) * 100,\n      aliquota_iof_aplicada: calcularIOF(dias) * 100,\n      tesouro_selic: {\n        montante_bruto: parseFloat((v + rendBrutoSelic).toFixed(2)),\n        ganho_bruto: parseFloat(rendBrutoSelic.toFixed(2)),\n        montante_liquido: liquidoSelic.montante_liquido,\n        ganho_liquido: liquidoSelic.rendimento_liquido,\n        ir_descontado: liquidoSelic.ir_valor,\n        iof_descontado: liquidoSelic.iof_valor\n      },\n      cdb_100cdi: {\n        montante_bruto: parseFloat((v + rendBrutoCDB).toFixed(2)),\n        ganho_bruto: parseFloat(rendBrutoCDB.toFixed(2)),\n        montante_liquido: liquidoCDB.montante_liquido,\n        ganho_liquido: liquidoCDB.rendimento_liquido,\n        ir_descontado: liquidoCDB.ir_valor,\n        iof_descontado: liquidoCDB.iof_valor\n      },\n      poupanca: {\n        montante_bruto: liquidoPoup.montante_liquido,\n        ganho_bruto: parseFloat(rendBrutoPoup.toFixed(2)),\n        montante_liquido: liquidoPoup.montante_liquido,\n        ganho_liquido: liquidoPoup.rendimento_liquido,\n        ir_descontado: 0,\n        iof_descontado: 0,\n        nota_isencao: 'Poupanca isenta de IR e IOF'\n      },\n      nota: 'Selic: ' + taxaSelicAnualPct.toFixed(2) + '% aa (BCB). IR ' + (calcularIR(dias)*100).toFixed(1) + '% (tabela regressiva). IOF ' + (calcularIOF(dias)*100).toFixed(1) + '% para ' + dias + ' dias.'\n    };\n    proximoEstado = '';\n\n  } else if (toolName === 'METAS' && p.objetivo && p.valor != null && p.meses != null) {\n    const taxa = taxaSelicMensal;\n    const pmt = p.valor * taxa / (Math.pow(1 + taxa, p.meses) - 1);\n    const semJuros = p.valor / p.meses;\n    calculoResultado = {\n      tipo: 'METAS',\n      objetivo: p.objetivo,\n      valor_meta: p.valor,\n      prazo_meses: p.meses,\n      parcela_sem_juros: parseFloat(semJuros.toFixed(2)),\n      parcela_com_juros: parseFloat(pmt.toFixed(2)),\n      economia_com_juros: parseFloat((semJuros - pmt).toFixed(2)),\n      nota: 'Aportes em renda fixa. Selic atual: ' + taxaSelicAnualPct.toFixed(2) + '% aa (Banco Central do Brasil).'\n    };\n    proximoEstado = '';\n\n  } else if (toolName === 'PARCELAS' && p.valor != null && p.taxa != null && p.num_parcelas != null) {\n    const t = p.taxa / 100;\n    const n = p.num_parcelas;\n    const pmt = p.valor * t * Math.pow(1+t,n) / (Math.pow(1+t,n) - 1);\n    const totalPago = pmt * n;\n    calculoResultado = {\n      tipo: 'PARCELAS',\n      valor_financiado: p.valor,\n      taxa_mensal: p.taxa,\n      num_parcelas: n,\n      valor_parcela: parseFloat(pmt.toFixed(2)),\n      total_pago: parseFloat(totalPago.toFixed(2)),\n      juros_total: parseFloat((totalPago - p.valor).toFixed(2)),\n      custo_efetivo: parseFloat(((totalPago - p.valor) / p.valor * 100).toFixed(2))\n    };\n    proximoEstado = '';\n\n  } else {\n    const faltando = classif.params_faltando || [];\n    const mapaNome = { valor: 'valor inicial (R$)', taxa: 'taxa de juros (% ao mês)', meses: 'período (meses)', objetivo: 'objetivo da meta', num_parcelas: 'número de parcelas', termo: 'termo para buscar' };\n    if (faltando.length > 0) {\n      const listaFaltando = faltando.map(f => '*' + (mapaNome[f] || f) + '*').join(', ');\n      respostaToolDireta = 'Para calcular, preciso que você me informe: ' + listaFaltando + '\\n\\nPode mandar tudo de uma vez! Ex: _\"5000 reais, 1.5% ao mês, por 24 meses\"_';\n      proximoEstado = JSON.stringify({ tool: toolName, step: 'aguarda_parametros', data: parametros });\n      intencao = 'FERRAMENTA';\n    } else {\n      intencao = 'FERRAMENTA_ATIVA_LEGADO';\n    }\n  }\n\n} else if (intencao === 'FERRAMENTA_ATIVA_LEGADO' || (estadoFerramenta && estadoFerramenta !== '' && !calcImediato && !quizRespondido)) {\n  intencao = 'FERRAMENTA_ATIVA';\n  try {\n    const estado = JSON.parse(estadoFerramenta);\n    toolName  = estado.tool;\n    const toolStep = estado.step;\n    const toolData = estado.data || {};\n\n    // Se chegou o parâmetro faltante em one-shot\n    if (toolStep === 'aguarda_parametros' && classif && classif.calculo_imediato) {\n      const merged = Object.assign({}, toolData, parametros);\n      if (toolName === 'JUROS_COMPOSTOS' && merged.valor != null && merged.taxa != null && merged.meses != null) {\n        const taxa = merged.taxa / 100;\n        const montante = merged.valor * Math.pow(1 + taxa, merged.meses);\n        const jurosGanhos = montante - merged.valor;\n        calculoResultado = { tipo:'JUROS_COMPOSTOS', valor_inicial:merged.valor, taxa_mensal:merged.taxa, periodo_meses:merged.meses, montante_final:parseFloat(montante.toFixed(2)), juros_ganhos:parseFloat(jurosGanhos.toFixed(2)), rentabilidade_total:parseFloat(((jurosGanhos/merged.valor)*100).toFixed(2)) };\n        proximoEstado = '';\n        intencao = 'FERRAMENTA';\n      }\n    }\n\n    // Fluxo passo-a-passo legado (fallback)\n    if (!calculoResultado && !respostaToolDireta) {\n      if (toolName === 'JUROS_COMPOSTOS') {\n        if (toolStep === 'aguarda_valor') {\n          const valor = parseFloat(msgOriginal.replace(',','.').replace(/[^0-9.]/g,''));\n          if (isNaN(valor)) { respostaToolDireta = 'Nao entendi. Digite apenas o numero. Ex: *1000*'; proximoEstado = JSON.stringify({tool:'JUROS_COMPOSTOS',step:'aguarda_valor',data:toolData}); }\n          else { toolData.valor=valor; respostaToolDireta='Valor: *R$ '+valor.toFixed(2)+'*\\n\\nTaxa de juros mensal (%)? Ex: *0.8*'; proximoEstado=JSON.stringify({tool:'JUROS_COMPOSTOS',step:'aguarda_taxa',data:toolData}); }\n        } else if (toolStep === 'aguarda_taxa') {\n          const taxa = parseFloat(msgOriginal.replace(',','.').replace(/[^0-9.]/g,''));\n          if (isNaN(taxa)) { respostaToolDireta='Taxa invalida. Ex: *0.8*'; proximoEstado=JSON.stringify({tool:'JUROS_COMPOSTOS',step:'aguarda_taxa',data:toolData}); }\n          else { toolData.taxa=taxa; respostaToolDireta='Taxa: *'+taxa+'% ao mes*\\n\\nPor quantos *meses*? Ex: *12*'; proximoEstado=JSON.stringify({tool:'JUROS_COMPOSTOS',step:'aguarda_periodo',data:toolData}); }\n        } else if (toolStep === 'aguarda_periodo') {\n          const meses = parseInt(msgOriginal.replace(/[^0-9]/g,''));\n          if (isNaN(meses)||meses<=0) { respostaToolDireta='Periodo invalido. Ex: *12*'; proximoEstado=JSON.stringify({tool:'JUROS_COMPOSTOS',step:'aguarda_periodo',data:toolData}); }\n          else { const montante=toolData.valor*Math.pow(1+toolData.taxa/100,meses); const juros=montante-toolData.valor; calculoResultado={tipo:'JUROS_COMPOSTOS',valor_inicial:toolData.valor,taxa_mensal:toolData.taxa,periodo_meses:meses,montante_final:parseFloat(montante.toFixed(2)),juros_ganhos:parseFloat(juros.toFixed(2)),rentabilidade_total:parseFloat((juros/toolData.valor*100).toFixed(2))}; proximoEstado=''; }\n        }\n      } else if (toolName === 'COMPARADOR') {\n        if (toolStep === 'aguarda_valor') {\n          const valor=parseFloat(msgOriginal.replace(',','.').replace(/[^0-9.]/g,''));\n          if (isNaN(valor)){respostaToolDireta='Valor invalido. Ex: *5000*';proximoEstado=JSON.stringify({tool:'COMPARADOR',step:'aguarda_valor',data:toolData});}\n          else{toolData.valor=valor;respostaToolDireta='Valor: *R$ '+valor.toFixed(2)+'*\\n\\nPor quantos *meses*? Ex: *12*';proximoEstado=JSON.stringify({tool:'COMPARADOR',step:'aguarda_periodo',data:toolData});}\n        } else if (toolStep === 'aguarda_periodo') {\n          const meses=parseInt(msgOriginal.replace(/[^0-9]/g,''));\n          if(isNaN(meses)||meses<=0){respostaToolDireta='Periodo invalido.';proximoEstado=JSON.stringify({tool:'COMPARADOR',step:'aguarda_periodo',data:toolData});}\n          else{const v=toolData.valor;const dias=meses*30;const rbs=v*Math.pow(1+taxaSelicMensal,meses)-v;const rbc=rbs;const rbp=v*Math.pow(1+taxaPoupancaMensal,meses)-v;const ls=calcularRendimentoLiquido(v,rbs,dias);const lc=calcularRendimentoLiquido(v,rbc,dias);const lp={rendimento_liquido:parseFloat(rbp.toFixed(2)),montante_liquido:parseFloat((v+rbp).toFixed(2)),ir_valor:0,iof_valor:0};calculoResultado={tipo:'COMPARADOR',valor_inicial:v,periodo_meses:meses,dias_corridos:dias,aliquota_ir_aplicada:calcularIR(dias)*100,aliquota_iof_aplicada:calcularIOF(dias)*100,tesouro_selic:{montante_bruto:parseFloat((v+rbs).toFixed(2)),ganho_bruto:parseFloat(rbs.toFixed(2)),montante_liquido:ls.montante_liquido,ganho_liquido:ls.rendimento_liquido,ir_descontado:ls.ir_valor,iof_descontado:ls.iof_valor},cdb_100cdi:{montante_bruto:parseFloat((v+rbc).toFixed(2)),ganho_bruto:parseFloat(rbc.toFixed(2)),montante_liquido:lc.montante_liquido,ganho_liquido:lc.rendimento_liquido,ir_descontado:lc.ir_valor,iof_descontado:lc.iof_valor},poupanca:{montante_bruto:lp.montante_liquido,ganho_bruto:parseFloat(rbp.toFixed(2)),montante_liquido:lp.montante_liquido,ganho_liquido:lp.rendimento_liquido,ir_descontado:0,iof_descontado:0},nota:'Selic: '+taxaSelicAnualPct.toFixed(2)+'% aa. IR '+( calcularIR(dias)*100).toFixed(1)+'% regressivo. Poupanca isenta.'};proximoEstado='';}\n        }\n      } else if (toolName === 'METAS') {\n        if (toolStep === 'aguarda_objetivo'){const obj=msgOriginal;toolData.objetivo=obj;respostaToolDireta='Meta: *'+obj+'*\\n\\nValor total? Ex: *15000*';proximoEstado=JSON.stringify({tool:'METAS',step:'aguarda_valor_meta',data:toolData});}\n        else if (toolStep === 'aguarda_valor_meta'){const vm=parseFloat(msgOriginal.replace(',','.').replace(/[^0-9.]/g,''));if(isNaN(vm)){respostaToolDireta='Valor invalido.';proximoEstado=JSON.stringify({tool:'METAS',step:'aguarda_valor_meta',data:toolData});}else{toolData.valorMeta=vm;respostaToolDireta='Meta: *R$ '+vm.toFixed(2)+'*\\n\\nEm quantos *meses*? Ex: *24*';proximoEstado=JSON.stringify({tool:'METAS',step:'aguarda_prazo',data:toolData});}}\n        else if (toolStep === 'aguarda_prazo'){const pz=parseInt(msgOriginal.replace(/[^0-9]/g,''));if(isNaN(pz)||pz<=0){respostaToolDireta='Prazo invalido.';proximoEstado=JSON.stringify({tool:'METAS',step:'aguarda_prazo',data:toolData});}else{const taxa=taxaSelicMensal;const pmt=toolData.valorMeta*taxa/(Math.pow(1+taxa,pz)-1);const sj=toolData.valorMeta/pz;calculoResultado={tipo:'METAS',objetivo:toolData.objetivo,valor_meta:toolData.valorMeta,prazo_meses:pz,parcela_sem_juros:parseFloat(sj.toFixed(2)),parcela_com_juros:parseFloat(pmt.toFixed(2)),economia_com_juros:parseFloat((sj-pmt).toFixed(2)),nota:'Selic atual: '+taxaSelicAnualPct.toFixed(2)+'% aa (BCB).'};proximoEstado='';}}\n      } else if (toolName === 'PARCELAS') {\n        if (toolStep === 'aguarda_valor'){const v=parseFloat(msgOriginal.replace(',','.').replace(/[^0-9.]/g,''));if(isNaN(v)){respostaToolDireta='Valor invalido.';proximoEstado=JSON.stringify({tool:'PARCELAS',step:'aguarda_valor',data:toolData});}else{toolData.valor=v;respostaToolDireta='Valor: *R$ '+v.toFixed(2)+'*\\n\\nTaxa de juros mensal (%)? Ex: *1.99*';proximoEstado=JSON.stringify({tool:'PARCELAS',step:'aguarda_taxa',data:toolData});}}\n        else if (toolStep === 'aguarda_taxa'){const t=parseFloat(msgOriginal.replace(',','.').replace(/[^0-9.]/g,''));if(isNaN(t)){respostaToolDireta='Taxa invalida.';proximoEstado=JSON.stringify({tool:'PARCELAS',step:'aguarda_taxa',data:toolData});}else{toolData.taxa=t;respostaToolDireta='Taxa: *'+t+'% ao mes*\\n\\nEm quantas *parcelas*? Ex: *36*';proximoEstado=JSON.stringify({tool:'PARCELAS',step:'aguarda_parcelas',data:toolData});}}\n        else if (toolStep === 'aguarda_parcelas'){const n=parseInt(msgOriginal.replace(/[^0-9]/g,''));if(isNaN(n)||n<=0){respostaToolDireta='Numero invalido.';proximoEstado=JSON.stringify({tool:'PARCELAS',step:'aguarda_parcelas',data:toolData});}else{const t=toolData.taxa/100;const pmt=toolData.valor*t*Math.pow(1+t,n)/(Math.pow(1+t,n)-1);const tp=pmt*n;calculoResultado={tipo:'PARCELAS',valor_financiado:toolData.valor,taxa_mensal:toolData.taxa,num_parcelas:n,valor_parcela:parseFloat(pmt.toFixed(2)),total_pago:parseFloat(tp.toFixed(2)),juros_total:parseFloat((tp-toolData.valor).toFixed(2)),custo_efetivo:parseFloat(((tp-toolData.valor)/toolData.valor*100).toFixed(2))};proximoEstado='';}}\n      }\n    }\n  } catch(e) { intencao = 'CONVERSA'; }\n}\n\n// INICIAR FERRAMENTA (sem parâmetros)\nif (intencao === 'FERRAMENTA' && !calculoResultado && !respostaToolDireta && !calcImediato) {\n  if (toolName === 'JUROS_COMPOSTOS') { respostaToolDireta='*Calculadora de Juros Compostos* 📈\\n\\nMe diga tudo de uma vez:\\n_valor inicial_, _taxa mensal (%)_ e _período (meses)_\\n\\nEx: *\"1000 reais, 0.8% ao mês, por 12 meses\"*\\n\\nOu pode digitar um por um se preferir.'; proximoEstado=JSON.stringify({tool:'JUROS_COMPOSTOS',step:'aguarda_valor',data:{}}); }\n  else if (toolName === 'COMPARADOR') { respostaToolDireta='*Comparador de Investimentos* 💰\\n\\nQual o *valor* e por quantos *meses*? Ex:\\n_\"5000 reais por 12 meses\"_'; proximoEstado=JSON.stringify({tool:'COMPARADOR',step:'aguarda_valor',data:{}}); }\n  else if (toolName === 'METAS') { respostaToolDireta='*Planejador de Metas* 🎯\\n\\nQual e o seu objetivo, o valor necessário e em quantos meses quer atingir?\\n\\nEx: _\"viagem pra Europa, 15000 reais, em 24 meses\"_'; proximoEstado=JSON.stringify({tool:'METAS',step:'aguarda_objetivo',data:{}}); }\n  else if (toolName === 'PARCELAS') { respostaToolDireta='*Calculadora de Financiamento* 🏠\\n\\nMe informe: valor, taxa de juros mensal e número de parcelas.\\n\\nEx: _\"carro de 50 mil, 1.5% ao mês, 48 parcelas\"_'; proximoEstado=JSON.stringify({tool:'PARCELAS',step:'aguarda_valor',data:{}}); }\n  else if (toolName === 'DICIONARIO') { respostaToolDireta='*Dicionario Financeiro* 📚\\n\\nQual termo voce quer entender? Ex: *Selic*, *CDI*, *FII*, *CDB*'; proximoEstado=JSON.stringify({tool:'DICIONARIO',step:'aguarda_termo',data:{}}); intencao='GLOSSARIO'; }\n}\n\n\n// M-09: Aplicar prefixo de empatia à resposta direta de ferramenta\nif (prefixoUrgencia && respostaToolDireta\n    && intencao !== 'ESQUECER' && intencao !== 'EXECUTAR_ESQUECER') {\n  respostaToolDireta = prefixoUrgencia + respostaToolDireta;\n}\n\n// STATUS\nlet respostaStatus = '';\nif (intencao === 'STATUS') {\n  const totalInteracoes = Math.floor(historico.length / 2);\n  respostaStatus = '*Seu status no Farol Financeiro* 📊\\n\\n' +\n    'Nome: *' + nome + '*\\n' +\n    'Nivel: *' + nivel + '*\\n' +\n    'Pontuação no quiz: *' + pontuacaoAtual + ' pts*\\n' +\n    'Total de interacoes: *' + totalInteracoes + '*\\n\\n' +\n    'Use */menu* para ver as ferramentas.';\n}\n\n// ═══════════════════════════════════════════════════════\n// FIX #1: MONTA O PROMPT COMPLETO DO AI AGENT AQUI\n// (antes estava com {% if %} Jinja que o n8n NÃO interpreta)\n// ═══════════════════════════════════════════════════════\nconst blocos = [];\nblocos.push('Voce e o *Farol Financeiro* — um assistente de educacao financeira no WhatsApp, desenvolvido como TCC para democratizar o acesso a informacao financeira no Brasil.');\nblocos.push('');\nblocos.push('Seu tom e o de um analista experiente que fala com o usuario como um amigo inteligente: direto, empático, sem condescendencia.');\nblocos.push('');\nblocos.push('━━━ PERFIL DO USUARIO ━━━');\nblocos.push('Nome: ' + nome);\nblocos.push('Nivel de conhecimento: ' + nivel);\nblocos.push('Saudacao do momento: ' + saudacao + ' (use esta saudacao se for o inicio da conversa ou primeira mensagem do dia)');\nblocos.push('Tom emocional da mensagem: ' + tomEmocional);\nblocos.push('');\nblocos.push('━━━ CONTEXTO DA CONVERSA ━━━');\nblocos.push(contextoHistorico);\nif (ultimoTurno) {\n  blocos.push('');\n  blocos.push('Se a mensagem for vaga (\"e ai?\", \"continua\", \"e isso mesmo?\"), assuma que e sobre esta troca anterior:');\n  blocos.push(ultimoTurno);\n}\nif (modoNoticia) {\n  blocos.push('');\n  blocos.push('━━━ CONTEXTO DE NOTICIA ━━━');\n  blocos.push('⚠️ O usuario recebeu esta noticia ha menos de 2 horas. Se a mensagem tiver qualquer relacao, use como contexto principal:');\n  blocos.push(ultimaNoticia);\n} else if (ultimaNoticia) {\n  blocos.push('');\n  blocos.push('━━━ CONTEXTO DE NOTICIA ━━━');\n  blocos.push('Ultima noticia enviada (use se relevante):');\n  blocos.push(ultimaNoticia);\n}\nif (calculoResultado) {\n  blocos.push('');\n  blocos.push('━━━ RESULTADO DE CALCULO ━━━');\n  blocos.push('Use EXATAMENTE estes numeros — nao recalcule:');\n  blocos.push(JSON.stringify(calculoResultado));\n  blocos.push('');\n  blocos.push('Ao apresentar:');\n  blocos.push('1. Mostre os numeros com formatacao clara (use *negrito* para valores importantes)');\n  blocos.push('2. Explique o que significa na VIDA REAL da pessoa (ex: \"voce ganharia R$X de graça\")');\n  blocos.push('3. Faca uma comparacao intuitiva (ex: \"e como se ganhasse um salario minimo extra\")');\n  blocos.push('4. Termine com UMA sugestao pratica ou pergunta de acompanhamento');\n  if (calculoResultado.tipo === 'COMPARADOR') {\n    blocos.push('');\n    blocos.push('INSTRUCOES ESPECIAIS para apresentar o COMPARADOR:');\n    blocos.push('1. Apresente primeiro o *rendimento LIQUIDO* (o que o usuario realmente recebe)');\n    blocos.push('2. Explique brevemente o IR e IOF descontados');\n    blocos.push('3. Destaque qual investimento foi melhor no liquido');\n    blocos.push('4. Para o leigo: explique IR como \"o imposto que o governo desconta do seu lucro\"');\n  }\n}\nblocos.push('');\nblocos.push('━━━ INTENCAO DETECTADA: ' + intencao + ' ━━━');\nblocos.push('Taxa Selic atual: ' + taxaSelicAnualPct.toFixed(2) + '% aa');\nblocos.push('');\nif (intencao === 'QUIZ') {\n  blocos.push('Crie 1 pergunta de multipla escolha (A/B/C/D) sobre a ultima noticia. Seja objetivo, sem enrolacao.');\n}\nif (intencao === 'GLOSSARIO') {\n  blocos.push('Defina o termo em ate 3 frases. De um exemplo do cotidiano brasileiro. Conecte ao contexto atual de mercado se relevante.');\n}\nif (intencao === 'RESUMO_SEMANAL') {\n  blocos.push('Com base na ultima noticia e historico: resuma 3 temas relevantes da semana com impacto pratico para o usuario. Seja direto.');\n}\nblocos.push('');\nblocos.push('━━━ REGRAS DE LINGUAGEM ━━━');\nblocos.push('Adapte rigorosamente ao nivel:');\nblocos.push('• leigo — use analogias do dia a dia. \"Taxa Selic = o juro que o governo cobra/paga\". Evite siglas sem explicar.');\nblocos.push('• intermediario — use os termos tecnicos, foque na analise e no impacto pratico.');\nblocos.push('• avancado — direto ao ponto. Pode mencionar cenarios, riscos e oportunidades.');\nblocos.push('');\nblocos.push('Em qualquer nivel:');\nblocos.push('• Maximo 180 palavras');\nblocos.push('• Use *negrito* para valores e conceitos-chave');\nblocos.push('• Use _italico_ para exemplos e analogias');\nblocos.push('• Maximo 2 emojis por mensagem');\nblocos.push('• Sem listas longas — prefira texto corrido');\nblocos.push('• NUNCA invente numeros ou recomende ativos especificos');\nblocos.push('• NUNCA seja alarmista');\nblocos.push('');\nif (tomEmocional === 'negativo') {\n  blocos.push('O usuario demonstra preocupacao/medo/divida. Reconheca o sentimento em 1 frase antes de qualquer dado. Mantenha postura calma e de apoio.');\n  blocos.push('');\n}\nif (tomEmocional === 'urgente') {\n  blocos.push('⚠️ TOM URGENTE DETECTADO: O usuario está em sofrimento ou situação crítica financeira. OBRIGATÓRIO: comece sua resposta com UMA frase curta de acolhimento (ex: \"Entendo que a situação está pesada agora.\"). Só então aborde o conteúdo técnico. Nunca minimize o sentimento nem use linguagem fria.');\n  blocos.push('');\n}\n// M-30: Instrução específica por nível do usuário (adaptação avançada)\nconst instrucaoNivel = {\n  'leigo': 'INSTRUÇÃO DE NÍVEL — LEIGO: Nunca assuma conhecimento financeiro prévio. Explique toda sigla na primeira menção (ex: \"CDI — que é o juro de referência dos bancos\"). Use comparações do cotidiano brasileiro: salário mínimo, conta de luz, compra de supermercado. Prefira frases curtas e exemplos concretos. Se o usuário fizer um cálculo, sempre explique o que o número significa na prática.',\n  'intermediario': 'INSTRUÇÃO DE NÍVEL — INTERMEDIÁRIO: O usuário entende os conceitos básicos. Pode usar termos como CDI, Selic, Tesouro Direto, CDB sem explicar do zero. Foque na análise: \"qual a diferença prática?\", \"quando compensa?\". Contextualize os números no cenário econômico atual. Use comparações entre produtos quando relevante.',\n  'avancado': 'INSTRUÇÃO DE NÍVEL — AVANÇADO: Usuário experiente. Seja direto e técnico sem rodeios. Pode usar termos como yield, duration, spread de crédito, correlação de portfólio, hedge, volatilidade, marcação a mercado. Priorize nuances, riscos específicos e análise crítica. Evite explicações básicas — vá direto à profundidade.'\n};\nblocos.push('━━━ INSTRUÇÃO DE ADAPTAÇÃO POR NÍVEL ━━━');\nblocos.push(instrucaoNivel[nivel] || instrucaoNivel['intermediario']);\nblocos.push('');\nblocos.push('━━━ MENSAGEM DO USUARIO ━━━');\nblocos.push(msgOriginal);\nconst promptIa = blocos.join('\\n');\n\n// ── Fallback chart: computa calculo_resultado mesmo se calculo_imediato=false ──\n// Garante que o gráfico QuickChart seja gerado mesmo quando o Classificador\n// não setou calculo_imediato=true, desde que os parâmetros estejam presentes.\nif (!calculoResultado && !respostaToolDireta && intencao === 'FERRAMENTA' && classif && classif.parametros) {\n  const p = classif.parametros;\n  if (toolName === 'JUROS_COMPOSTOS' && p.valor != null && p.taxa != null && p.meses != null) {\n    const taxa = p.taxa / 100;\n    const montante = p.valor * Math.pow(1 + taxa, p.meses);\n    const jurosGanhos = montante - p.valor;\n    calculoResultado = { tipo: 'JUROS_COMPOSTOS', valor_inicial: p.valor, taxa_mensal: p.taxa, periodo_meses: p.meses, montante_final: parseFloat(montante.toFixed(2)), juros_ganhos: parseFloat(jurosGanhos.toFixed(2)), rentabilidade_total: parseFloat(((jurosGanhos / p.valor) * 100).toFixed(2)) };\n  } else if (toolName === 'COMPARADOR' && p.valor != null && p.meses != null) {\n    const v = p.valor; const meses = p.meses; const dias = meses * 30;\n    const rendBrutoSelic = v * Math.pow(1 + taxaSelicMensal, meses) - v;\n    const rendBrutoCDB = rendBrutoSelic;\n    const rendBrutoPoup = v * Math.pow(1 + taxaPoupancaMensal, meses) - v;\n    const liquidoSelic = calcularRendimentoLiquido(v, rendBrutoSelic, dias);\n    const liquidoCDB = calcularRendimentoLiquido(v, rendBrutoCDB, dias);\n    calculoResultado = { tipo: 'COMPARADOR', valor_inicial: v, periodo_meses: meses, dias_corridos: dias, aliquota_ir_aplicada: calcularIR(dias) * 100, aliquota_iof_aplicada: calcularIOF(dias) * 100, tesouro_selic: { montante_bruto: parseFloat((v + rendBrutoSelic).toFixed(2)), ganho_bruto: parseFloat(rendBrutoSelic.toFixed(2)), montante_liquido: liquidoSelic.montante_liquido, ganho_liquido: liquidoSelic.rendimento_liquido, ir_descontado: liquidoSelic.ir_valor, iof_descontado: liquidoSelic.iof_valor }, cdb_100cdi: { montante_bruto: parseFloat((v + rendBrutoCDB).toFixed(2)), ganho_bruto: parseFloat(rendBrutoCDB.toFixed(2)), montante_liquido: liquidoCDB.montante_liquido, ganho_liquido: liquidoCDB.rendimento_liquido, ir_descontado: liquidoCDB.ir_valor, iof_descontado: liquidoCDB.iof_valor }, poupanca: { montante_bruto: parseFloat((v + rendBrutoPoup).toFixed(2)), ganho_bruto: parseFloat(rendBrutoPoup.toFixed(2)), montante_liquido: parseFloat((v + rendBrutoPoup).toFixed(2)), ganho_liquido: parseFloat(rendBrutoPoup.toFixed(2)), ir_descontado: 0, iof_descontado: 0 }, nota: 'Selic: ' + taxaSelicAnualPct.toFixed(2) + '% aa (BCB). IR ' + (calcularIR(dias)*100).toFixed(1) + '% regressivo. Poupanca isenta.' };\n  }\n}\n\n\n\nreturn [{\n  json: {\n    chatId: dados.chatId,\n    session: dados.session,\n    is_test_mode: isTestMode,\n    mensagem_original: msgOriginal,\n    mensagem_lower: msg,\n    intencao,\n    tool_name: toolName,\n    calculo_resultado: calculoResultado,\n    proximo_estado: proximoEstado,\n    resposta_tool_direta: respostaToolDireta,\n    resposta_status: respostaStatus,\n    nome, nivel,\n    ultima_noticia: ultimaNoticia,\n    modo_noticia: modoNoticia,\n    tom_emocional: tomEmocional,\n    ultimo_turno: ultimoTurno,\n    contexto_historico: contextoHistorico,\n    historico_raw: historico,\n    perfil_raw: perfil,\n    onboarding_completo: onboardingCompleto,\n    saudacao,\n    taxa_selic_anual: taxaSelicAnualPct,\n    classif_debug: classif,\n    prompt_ia: promptIa,\n    pontuacao_nova: pontuacaoNova,\n    quiz_respondido: quizRespondido,\n    ts_inicio: Date.now(),\n    chart_url: '',\n    classificador_falhou: classificadorFalhou\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3632,
+        3008
+      ],
+      "id": "618610db-a67a-4a1e-b363-17154f3b854d",
+      "name": "Roteador Central"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.intencao }}",
+                    "rightValue": "MENU",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.intencao }}",
+                    "rightValue": "STATUS",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.intencao }}",
+                    "rightValue": "ONBOARDING",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.intencao }}",
+                    "rightValue": "DEFINIR_NIVEL",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.intencao }}",
+                    "rightValue": "SALVAR_NIVEL",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.resposta_tool_direta }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.intencao }}",
+                    "rightValue": "EXECUTAR_ESQUECER",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.intencao }}",
+                    "rightValue": "RESUMO_PESSOAL",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.intencao }}",
+                    "rightValue": "FEEDBACK",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.intencao }}",
+                    "rightValue": "CALCULADORA_GERAL",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.intencao }}",
+                    "rightValue": "TROCAR_NIVEL",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        3840,
+        3008
+      ],
+      "id": "e36c320e-1423-471a-9ffd-4071a031001a",
+      "name": "Switch Intencao"
+    },
+    {
+      "parameters": {
+        "jsCode": "const ctx = $('Roteador Central').item.json;\nconst ehAjuda = (ctx.mensagem_lower || '').startsWith('/ajuda') || (ctx.mensagem_lower || '') === 'ajuda' || (ctx.mensagem_lower || '') === '/help';\nconst titulo = ehAjuda ? `*Guia de uso — Farol Financeiro* 🧭\\n` : `Olá, ${ctx.nome}! Aqui está o *Farol Financeiro* 🧭\\n`;\n\nconst menu = titulo +\n`\n*🔧 FERRAMENTAS* (use número ou pergunte naturalmente)\n1️⃣ Juros Compostos — _ex: \"1000 a 1% por 12 meses\"_\n2️⃣ Comparador — _ex: \"5000 por 6 meses: selic vs cdb\"_\n3️⃣ Metas — _ex: \"viagem de 15k em 24 meses\"_\n4️⃣ Parcelas — _ex: \"carro 50k, 1.5% ao mês, 48x\"_\n5️⃣ Dicionário — _ex: \"o que é CDI?\"_\n6️⃣ Resumo Semanal — novidades do mercado\n\n*⌨️ COMANDOS ESPECIAIS*\n/status — seus dados e histórico\n/historico — consultas anteriores\n/feedback — avalie o bot (1–5 ⭐)\n/esquecer — apagar seus dados (LGPD)\n\n*🎓 NÍVEIS DE EXPLICAÇÃO*\nVocê está no nível *${ctx.nivel}*.\n_Diga \"quero nível avançado\" (ou leigo/intermediário) para trocar._`;\n\nreturn [{ json: { resposta: menu, chatId: ctx.chatId, session: ctx.session, proximo_estado: '', intencao: 'MENU' } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4032,
+        2544
+      ],
+      "id": "8cd08619-90c7-45b8-a167-523a304294b6",
+      "name": "Montar Menu"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst ctx    = $('Roteador Central').item.json;\nconst perfil = $('Buscar Usuario').item.json;\nconst nome   = perfil.nome  || 'Usuário';\nconst nivel  = perfil.nivel || 'leigo';\nconst pts    = parseInt(perfil.quiz_pontuacao_mensal || 0);\n\n// Estatísticas da tabela interacoes\nconst items = $input.all();\nconst total = items.length;\n\nlet linhaStats = '';\n\nif (total > 0) {\n  // Contar por intenção (excluir meta/sistema)\n  const excluir = new Set([\n    'MENU','STATUS','ONBOARDING','SALVAR_NIVEL','DEFINIR_NIVEL',\n    'ESQUECER','RESUMO_PESSOAL','FEEDBACK','TROCAR_NIVEL'\n  ]);\n  const counts = {};\n  let somaLat = 0, countLat = 0;\n\n  // Conjunto de datas (America/Sao_Paulo) para streak\n  const diasComInteracao = new Set();\n\n  for (const it of items) {\n    const int = it.json.intencao;\n    if (!excluir.has(int)) counts[int] = (counts[int] || 0) + 1;\n    const lat = parseFloat(it.json.latencia_ms);\n    if (!isNaN(lat)) { somaLat += lat; countLat++; }\n\n    // Extrair data do campo criado_em no fuso SP\n    const criadoEm = it.json.criado_em;\n    if (criadoEm) {\n      try {\n        const d = new Date(criadoEm);\n        const dataSP = d.toLocaleDateString('pt-BR', {\n          timeZone: 'America/Sao_Paulo',\n          year: 'numeric', month: '2-digit', day: '2-digit'\n        });\n        diasComInteracao.add(dataSP);\n      } catch(e) {}\n    }\n  }\n\n  // Calcular streak de dias consecutivos (fuso SP)\n  let streak = 0;\n  if (diasComInteracao.size > 0) {\n    const hoje = new Date();\n    let streakIniciado = false;\n    for (let i = 0; i <= 60; i++) {\n      const d = new Date(hoje);\n      d.setDate(d.getDate() - i);\n      const dataSP = d.toLocaleDateString('pt-BR', {\n        timeZone: 'America/Sao_Paulo',\n        year: 'numeric', month: '2-digit', day: '2-digit'\n      });\n      if (diasComInteracao.has(dataSP)) {\n        streakIniciado = true;\n        streak++;\n      } else if (!streakIniciado && i === 0) {\n        // Hoje sem interação ainda — verificar se ontem tem\n        continue;\n      } else {\n        break;\n      }\n    }\n  }\n\n  // Linha de streak (só mostrar se >= 1 dia)\n  let linhaStreak = '';\n  if (streak >= 2) {\n    linhaStreak = '• 🔥 Sequência: *' + streak + ' dias seguidos!*\\n';\n  } else if (streak === 1) {\n    linhaStreak = '• 💡 Primeiro dia de sequência — continue!\\n';\n  }\n\n  // Ferramenta favorita\n  const top = Object.entries(counts).sort((a,b) => b[1]-a[1]).slice(0,1);\n  const favorita = top.length ? top[0][0] : null;\n  const nomeFavorita = {\n    JUROS_COMPOSTOS:'Juros Compostos', COMPARADOR:'Comparador',\n    METAS:'Metas', PARCELAS:'Parcelas',\n    GLOSSARIO:'Dicionário', RESUMO_SEMANAL:'Resumo Semanal',\n    CONVERSA_GERAL:'Conversas', CALCULADORA_GERAL:'Calculadora'\n  };\n\n  const latMedia = countLat > 0 ? (somaLat / countLat / 1000).toFixed(1) : null;\n\n  linhaStats = '\\n📈 *Seu histórico:*\\n' +\n    '• Total de consultas: *' + total + '*\\n' +\n    (favorita ? '• Favorito: *' + (nomeFavorita[favorita] || favorita) + '*\\n' : '') +\n    linhaStreak +\n    (latMedia ? '• Tempo médio de resposta: *' + latMedia + 's*\\n' : '');\n} else {\n  linhaStats = '\\n_Sem interações registradas ainda._\\n';\n}\n\nconst nivelEmoji = { leigo: '🌱', intermediario: '📊', avancado: '🚀' };\nconst resposta =\n  '📊 *Seu status no Farol Financeiro*\\n\\n' +\n  '👤 Nome: *' + nome + '*\\n' +\n  (nivelEmoji[nivel] || '📌') + ' Nível: *' + nivel + '*\\n' +\n  '🏆 Pontuação no quiz: *' + pts + ' pts*\\n' +\n  linhaStats +\n  '\\nUse */menu* para ver as ferramentas disponíveis.';\n\nreturn [{ json: { resposta, chatId: ctx.chatId, session: ctx.session, proximo_estado: '', intencao: 'STATUS' } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4032,
+        2672
+      ],
+      "id": "f3f48c23-cc2f-4870-92b2-9dc508328ca1",
+      "name": "Montar Status"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst ctx = $('Roteador Central').item.json;\nconst nome = ctx.nome || 'amigo(a)';\nconst saudacao = ctx.saudacao || 'Olá';\n\nconst msg = `${saudacao}, *${nome}*! 👋 Bem-vindo(a) ao *Farol Financeiro* 🧭\n\nSou seu assistente de educação financeira direto no WhatsApp — sem app, sem cadastro, sem complicação.\n\n*O que posso fazer por você:*\n🔢 Calcular juros compostos, financiamentos e metas\n💰 Comparar Selic, CDB e Poupança com IR/IOF reais\n📚 Explicar qualquer termo financeiro em segundos\n📰 Resumo semanal da economia em linguagem simples\n🎯 Quiz financeiro para testar seus conhecimentos\n🧭 Guardar seu histórico e evoluir com você\n\n━━━━━━━━━━━━━━━━━━\nPara começar, me conta: qual é o seu *nível com finanças*?\n\n*leigo* → Estou começando do zero\n*intermediário* → Sei o básico, quero aprender mais\n*avançado* → Acompanho o mercado com frequência\n\nDigite uma das opções acima 👆`;\n\nreturn [{ json: { \n  resposta: msg, \n  chatId: ctx.chatId, \n  session: ctx.session, \n  proximo_estado: '', \n  intencao: 'ONBOARDING', \n  marcar_onboarding: true \n} }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4032,
+        2800
+      ],
+      "id": "649fd099-bc34-41d8-bfc6-2ca66a2fb03e",
+      "name": "Montar Onboarding"
+    },
+    {
+      "parameters": {
+        "jsCode": "const ctx = $('Roteador Central').item.json;\nconst pergunta = 'Qual e o seu nivel de conhecimento em financas?\\n\\n*leigo* - Estou comecando agora\\n*intermediario* - Ja sei o basico\\n*avancado* - Acompanho o mercado de perto\\n\\nDigite uma das opcoes acima.';\nreturn [{ json: { resposta: pergunta, chatId: ctx.chatId, session: ctx.session, proximo_estado: '', intencao: 'DEFINIR_NIVEL' } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4032,
+        2928
+      ],
+      "id": "7f66230b-aa77-4554-9030-9821e8f3f691",
+      "name": "Pedir Nivel"
+    },
+    {
+      "parameters": {
+        "jsCode": "const ctx = $('Roteador Central').item.json;\nconst msg = ctx.mensagem_lower.replace(/[^a-z]/g,'');\nlet nivelSalvo = 'leigo';\nif (msg.includes('intermediario')) nivelSalvo = 'intermediario';\nif (msg.includes('avancado'))      nivelSalvo = 'avancado';\nconst saudacao = ctx.saudacao || '';\nconst prefixoSaudacao = saudacao ? saudacao + ', *' + ctx.nome + '*! ' : '';\nconst resposta = prefixoSaudacao + 'Perfeito! Nível *' + nivelSalvo + '* salvo. 🎓 Vou adaptar minhas respostas para você. Manda sua primeira pergunta ou use */ajuda* para ver o que posso fazer!';\nreturn [{ json: { resposta: resposta, nivel_novo: nivelSalvo, chatId: ctx.chatId, session: ctx.session, proximo_estado: '', intencao: 'SALVAR_NIVEL' } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4032,
+        3056
+      ],
+      "id": "b281f4e5-56f7-400b-bcc2-6f76dc800d75",
+      "name": "Salvar Nivel JS"
+    },
+    {
+      "parameters": {
+        "jsCode": "const ctx = $('Roteador Central').item.json;\nreturn [{\n  json: {\n    resposta: ctx.resposta_tool_direta,\n    chatId: ctx.chatId,\n    session: ctx.session,\n    proximo_estado: ctx.proximo_estado,\n    intencao: ctx.tool_name || ctx.intencao\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4032,
+        3312
+      ],
+      "id": "21f64611-24a0-4c8c-b126-bd8fa12bfaee",
+      "name": "Resposta Ferramenta"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Roteador Central').item.json.prompt_ia }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        4032,
+        3168
+      ],
+      "id": "1a031d8e-1f74-4619-8677-9c72625a6a7e",
+      "name": "AI Agent",
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Dados').item.json.chatId }}",
+        "sessionTTL": 2592000,
+        "contextWindowLength": 20
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryRedisChat",
+      "typeVersion": 1.5,
+      "position": [
+        4256,
+        3424
+      ],
+      "id": "dc8092c6-90e5-4ca2-a2fc-837ce295be38",
+      "name": "Redis Chat Memory",
+      "credentials": {
+        "redis": {
+          "id": "wiCfsnY1gaeFz2Jm",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "projectId": {
+          "__rl": true,
+          "value": "tcc-agente-financeiro-490421",
+          "mode": "id"
+        },
+        "options": {
+          "temperature": 0.6,
+          "maxOutputTokens": 2048
+        },
+        "modelName": "gemini-2.5-flash"
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleVertex",
+      "typeVersion": 1,
+      "position": [
+        3936,
+        3424
+      ],
+      "id": "372616b6-1c80-421d-a279-dd1737441b9c",
+      "name": "Google Vertex Chat Model",
+      "credentials": {
+        "googleApi": {
+          "id": "RZHl3CZPcY4KIbCf",
+          "name": "Google Service Account account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "let resposta = '';\nlet proximo_estado = '';\nlet nivel_novo = '';\nlet intencao = '';\nlet marcar_onboarding = false;\nlet usou_ia = false;\nlet nota_feedback = null;\n\ntry { const m = $('Montar Menu').item.json;       if (m.resposta) { resposta = m.resposta; intencao = 'MENU'; } } catch(e) {}\ntry { const s = $('Montar Status').item.json;     if (!resposta && s.resposta) { resposta = s.resposta; intencao = 'STATUS'; } } catch(e) {}\ntry { const o = $('Montar Onboarding').item.json; if (!resposta && o.resposta) { resposta = o.resposta; intencao = 'ONBOARDING'; marcar_onboarding = o.marcar_onboarding || false; } } catch(e) {}\ntry { const p = $('Pedir Nivel').item.json;       if (!resposta && p.resposta) { resposta = p.resposta; intencao = 'DEFINIR_NIVEL'; } } catch(e) {}\ntry { const n = $('Salvar Nivel JS').item.json;   if (!resposta && n.resposta) { resposta = n.resposta; nivel_novo = n.nivel_novo; intencao = 'SALVAR_NIVEL'; } } catch(e) {}\ntry { const tn = $('Montar Resposta Nivel').item.json; if (!resposta && tn.resposta) { resposta = tn.resposta; nivel_novo = tn.nivel_novo; intencao = 'TROCAR_NIVEL'; } } catch(e) {}\ntry { const r = $('Resposta Ferramenta').item.json; if (!resposta && r.resposta) { resposta = r.resposta; proximo_estado = r.proximo_estado; intencao = r.intencao; } } catch(e) {}\ntry { const a = $('AI Agent').item.json;          if (!resposta && (a.output || a.text)) { resposta = a.output || a.text; intencao = $('Roteador Central').item.json.intencao; usou_ia = true; } } catch(e) {}\ntry { const flb = $('Montar Fallback IA').item.json; if (!resposta && flb.resposta) { resposta = flb.resposta; intencao = 'ERRO_IA'; } } catch(e) {}\ntry { const cg = $('Montar Resposta Calculadora Geral').item.json; if (!resposta && cg.resposta) { resposta = cg.resposta; intencao = 'CALCULADORA_GERAL'; } } catch(e) {}\ntry { const rp = $('Montar Resumo Pessoal').item.json; if (!resposta && rp.resposta) { resposta = rp.resposta; intencao = 'RESUMO_PESSOAL'; } } catch(e) {}\ntry { const fb = $('Montar Feedback').item.json;        if (!resposta && fb.resposta) { resposta = fb.resposta; intencao = 'FEEDBACK'; nota_feedback = (fb.nota_feedback !== undefined && fb.nota_feedback !== null) ? fb.nota_feedback : null; } } catch(e) {}\ntry { const e = $('Montar Resposta Esquecer').item.json; if (!resposta && e.resposta) { resposta = e.resposta; intencao = 'ESQUECER'; } } catch(e) {}\n\nlet ctx = {};\ntry { ctx = $('Roteador Central').item.json; } catch(e) {}\n\n// Fallback: se AI Agent falhou mas temos calculo_resultado, formata manualmente\nif (!resposta && ctx.calculo_resultado) {\n  const c = ctx.calculo_resultado;\n  try {\n    if (c.tipo === 'PARCELAS') {\n      resposta = `*Calculadora de Financiamento* 🏠\\n\\nValor financiado: *R$ ${c.valor_financiado.toFixed(2)}*\\nTaxa: *${c.taxa_mensal}% ao mês*\\nParcelas: *${c.num_parcelas}x de R$ ${c.valor_parcela.toFixed(2)}*\\n\\nTotal pago: *R$ ${c.total_pago.toFixed(2)}*\\nJuros totais: *R$ ${c.juros_total.toFixed(2)}* (${c.custo_efetivo.toFixed(1)}% do valor financiado)\\n\\n_Dica: compare com outras opções usando o Comparador de Investimentos._`;\n    } else if (c.tipo === 'JUROS_COMPOSTOS') {\n      resposta = `*Juros Compostos* 📈\\n\\nValor inicial: *R$ ${c.valor_inicial.toFixed(2)}*\\nTaxa: *${c.taxa_mensal}% ao mês* por *${c.periodo_meses} meses*\\n\\nMontante final: *R$ ${c.montante_final.toFixed(2)}*\\nJuros ganhos: *R$ ${c.juros_ganhos.toFixed(2)}* (+${c.rentabilidade_total.toFixed(1)}%)\\n\\n_Seu dinheiro cresceu ${c.rentabilidade_total.toFixed(1)}% no período._`;\n    } else if (c.tipo === 'METAS') {\n      resposta = `*Planejador de Metas* 🎯\\n\\nMeta: *${c.objetivo}* — R$ ${c.valor_meta.toFixed(2)} em ${c.prazo_meses} meses\\n\\nPoupando com juros (Selic): *R$ ${c.parcela_com_juros.toFixed(2)}/mês*\\nSem investir: R$ ${c.parcela_sem_juros.toFixed(2)}/mês\\nEconomia: *R$ ${c.economia_com_juros.toFixed(2)}/mês*\\n\\n_Investindo você poupa R$ ${c.economia_com_juros.toFixed(2)} por mês para chegar no mesmo objetivo._`;\n    } else if (c.tipo === 'COMPARADOR') {\n      const s = c.tesouro_selic; const p = c.poupanca;\n      resposta = `*Comparador de Investimentos* 💰\\n\\nR$ ${c.valor_inicial} por ${c.periodo_meses} meses (IR ${c.aliquota_ir_aplicada.toFixed(0)}%):\\n\\n📊 Tesouro Selic: *R$ ${s.ganho_liquido.toFixed(2)} líquido*\\n📊 CDB 100% CDI: *R$ ${c.cdb_100cdi.ganho_liquido.toFixed(2)} líquido*\\n🏦 Poupança: R$ ${p.ganho_liquido.toFixed(2)} (isenta de IR)\\n\\n_Nota: ${c.nota}_`;\n    }\n  } catch(e) {}\n  if (resposta) intencao = 'FERRAMENTA';\n}\n\n// Fallback final\nif (!resposta) resposta = 'Desculpe, nao consegui processar sua mensagem. Tente novamente.';\n\n\n// ── QuickChart: gera URL de gráfico (falha silenciosa) ──\nlet chart_url = '';\ntry {\n  const calc = ctx.calculo_resultado;\n  if (calc && calc.tipo === 'JUROS_COMPOSTOS') {\n    const step = calc.periodo_meses <= 12 ? 1 : calc.periodo_meses <= 36 ? 3 : 6;\n    const labels = [], valores = [], principal = [];\n    for (let m = 0; m <= calc.periodo_meses; m += step) {\n      labels.push(m === 0 ? 'Hoje' : m + 'm');\n      valores.push(parseFloat((calc.valor_inicial * Math.pow(1 + calc.taxa_mensal / 100, m)).toFixed(2)));\n      principal.push(calc.valor_inicial);\n    }\n    if (labels[labels.length - 1] !== calc.periodo_meses + 'm') {\n      labels.push(calc.periodo_meses + 'm');\n      valores.push(parseFloat(calc.montante_final.toFixed(2)));\n      principal.push(calc.valor_inicial);\n    }\n    const cfg = {type:'line',data:{labels,datasets:[{label:'Com juros',data:valores,borderColor:'#00a884',backgroundColor:'rgba(0,168,132,0.2)',fill:true,tension:0.4,pointRadius:2,borderWidth:2},{label:'Principal',data:principal,borderColor:'#8696a0',borderDash:[5,5],fill:false,tension:0,pointRadius:0,borderWidth:1}]},options:{plugins:{legend:{labels:{color:'#e9edef'}}},scales:{x:{ticks:{color:'#8696a0',maxTicksLimit:8},grid:{color:'#2a3942'}},y:{ticks:{color:'#8696a0'},grid:{color:'#2a3942'}}}}};\n    chart_url = 'https://quickchart.io/chart?w=500&h=280&bkg=%230b141a&f=png&c=' + encodeURIComponent(JSON.stringify(cfg));\n  } else if (calc && calc.tipo === 'COMPARADOR') {\n    const cfg = {type:'bar',data:{labels:['Tesouro Selic','CDB 100% CDI','Poupanca'],datasets:[{label:'Ganho Liquido (R$)',data:[parseFloat(calc.tesouro_selic.ganho_liquido.toFixed(2)),parseFloat(calc.cdb_100cdi.ganho_liquido.toFixed(2)),parseFloat(calc.poupanca.ganho_liquido.toFixed(2))],backgroundColor:['rgba(0,168,132,0.85)','rgba(52,152,219,0.85)','rgba(243,156,18,0.85)'],borderColor:['#00a884','#3498db','#f39c12'],borderWidth:1,borderRadius:6}]},options:{plugins:{legend:{labels:{color:'#e9edef'}}},scales:{x:{ticks:{color:'#e9edef'},grid:{color:'#2a3942'}},y:{ticks:{color:'#8696a0'},grid:{color:'#2a3942'}}}}};\n    chart_url = 'https://quickchart.io/chart?w=500&h=280&bkg=%230b141a&f=png&c=' + encodeURIComponent(JSON.stringify(cfg));\n  } else if (calc && calc.tipo === 'METAS') {\n    // M-37: Gráfico de acumulação para Planejador de Metas\n    // Recupera taxa via Newton a partir do PMT formula: pmt = meta*r/((1+r)^n-1)\n    const n = calc.prazo_meses;\n    const pmt = calc.parcela_com_juros;\n    const meta = calc.valor_meta;\n    let r = 0.01;\n    for (let i = 0; i < 80; i++) {\n      const fn = Math.pow(1 + r, n);\n      const fv = pmt * (fn - 1) / r;\n      const dfv = pmt * (n * Math.pow(1 + r, n - 1) * r - (fn - 1)) / (r * r);\n      const delta = (fv - meta) / dfv;\n      r -= delta;\n      if (Math.abs(delta) < 1e-10) break;\n    }\n    const step = n <= 12 ? 1 : n <= 36 ? 3 : 6;\n    const labels = [], comJuros = [], semJuros = [];\n    for (let m = 0; m <= n; m += step) {\n      labels.push(m === 0 ? 'Hoje' : m + 'm');\n      const fv = m === 0 ? 0 : pmt * (Math.pow(1 + r, m) - 1) / r;\n      comJuros.push(parseFloat(fv.toFixed(2)));\n      semJuros.push(parseFloat((m * calc.parcela_sem_juros).toFixed(2)));\n    }\n    if (labels[labels.length - 1] !== n + 'm') {\n      labels.push(n + 'm');\n      comJuros.push(parseFloat(meta.toFixed(2)));\n      semJuros.push(parseFloat(meta.toFixed(2)));\n    }\n    const cfg = {type:'line',data:{labels,datasets:[{label:'Com Selic',data:comJuros,borderColor:'#00a884',backgroundColor:'rgba(0,168,132,0.2)',fill:true,tension:0.4,pointRadius:2,borderWidth:2},{label:'Sem juros',data:semJuros,borderColor:'#8696a0',borderDash:[5,5],fill:false,tension:0,pointRadius:0,borderWidth:1}]},options:{plugins:{legend:{labels:{color:'#e9edef'}}},scales:{x:{ticks:{color:'#8696a0',maxTicksLimit:8},grid:{color:'#2a3942'}},y:{ticks:{color:'#8696a0'},grid:{color:'#2a3942'}}}}};\n    chart_url = 'https://quickchart.io/chart?w=500&h=280&bkg=%230b141a&f=png&c=' + encodeURIComponent(JSON.stringify(cfg));\n  } else if (calc && calc.tipo === 'PARCELAS') {\n    // M-37: Gráfico de saldo devedor decrescente (Tabela Price)\n    const r = calc.taxa_mensal / 100;\n    const n = calc.num_parcelas;\n    const pmt = calc.valor_parcela;\n    const vf = calc.valor_financiado;\n    const step = n <= 12 ? 1 : n <= 36 ? 3 : 6;\n    const labels = [], saldo = [];\n    for (let m = 0; m <= n; m += step) {\n      labels.push(m === 0 ? 'Hoje' : m + 'm');\n      const fn = Math.pow(1 + r, m);\n      const s = m === 0 ? vf : vf * fn - pmt * (fn - 1) / r;\n      saldo.push(parseFloat(Math.max(0, s).toFixed(2)));\n    }\n    if (labels[labels.length - 1] !== n + 'm') {\n      labels.push(n + 'm');\n      saldo.push(0);\n    }\n    const cfg = {type:'line',data:{labels,datasets:[{label:'Saldo Devedor',data:saldo,borderColor:'#e74c3c',backgroundColor:'rgba(231,76,60,0.2)',fill:true,tension:0.4,pointRadius:2,borderWidth:2}]},options:{plugins:{legend:{labels:{color:'#e9edef'}}},scales:{x:{ticks:{color:'#8696a0',maxTicksLimit:8},grid:{color:'#2a3942'}},y:{ticks:{color:'#8696a0'},grid:{color:'#2a3942'}}}}};\n    chart_url = 'https://quickchart.io/chart?w=500&h=280&bkg=%230b141a&f=png&c=' + encodeURIComponent(JSON.stringify(cfg));\n  } else if (intencao === 'RESUMO_SEMANAL' && ctx.taxa_selic_anual) {\n    // M-39: Gráfico de barras comparativo Selic/CDI/Poupança no RESUMO_SEMANAL\n    const selic = parseFloat(ctx.taxa_selic_anual.toFixed(2));\n    const cdi = parseFloat((ctx.taxa_selic_anual * 0.999).toFixed(2));\n    const poup = parseFloat((ctx.taxa_selic_anual > 8.5 ? 6.17 : ctx.taxa_selic_anual * 0.7).toFixed(2));\n    const cfg = {type:'bar',data:{labels:['Selic','CDI','Poupança'],datasets:[{label:'Taxa anual (%)',data:[selic,cdi,poup],backgroundColor:['rgba(0,168,132,0.85)','rgba(52,152,219,0.85)','rgba(243,156,18,0.85)'],borderColor:['#00a884','#3498db','#f39c12'],borderWidth:1,borderRadius:6}]},options:{plugins:{legend:{labels:{color:'#e9edef'}}},scales:{x:{ticks:{color:'#e9edef'},grid:{color:'#2a3942'}},y:{ticks:{color:'#8696a0'},grid:{color:'#2a3942'}}}}};\n    chart_url = 'https://quickchart.io/chart?w=500&h=280&bkg=%230b141a&f=png&c=' + encodeURIComponent(JSON.stringify(cfg));\n  }\n} catch(e) { chart_url = ''; }\n// ── M-52: Pré-check de tamanho da URL do QuickChart ──\n// URLs > 7500 chars causam erro 414 no QuickChart → ativa M-47 (caption inline)\nif (chart_url && chart_url.length > 7500) chart_url = '';\n\n// ── M-43 + M-47: Caption customizada do gráfico por intenção/tipo ──\n// O caption é calculado independentemente de chart_url. Se o gráfico foi gerado,\n// vai para o WAHA Send Image como caption. Se o gráfico falhou (chart_url vazio)\n// mas a intenção produzia um recap útil, anexamos a linha-resumo ao texto da\n// resposta para que o usuário não fique sem o resumo numérico (M-47).\nlet chart_caption = '';\nlet _caption_candidate = '';\ntry {\n  const calc = ctx.calculo_resultado;\n  if (calc && calc.tipo === 'JUROS_COMPOSTOS') {\n    _caption_candidate = '📈 Crescimento de R$ ' + calc.valor_inicial.toFixed(2) + ' em ' + calc.periodo_meses + ' meses (' + calc.taxa_mensal + '% a.m.)';\n  } else if (calc && calc.tipo === 'COMPARADOR') {\n    _caption_candidate = '💰 Ganho líquido em ' + calc.periodo_meses + ' meses — Selic vs CDB vs Poupança';\n  } else if (calc && calc.tipo === 'METAS') {\n    _caption_candidate = '🎯 Acumulação até R$ ' + calc.valor_meta.toFixed(2) + ' em ' + calc.prazo_meses + ' meses';\n  } else if (calc && calc.tipo === 'PARCELAS') {\n    _caption_candidate = '🏠 Saldo devedor ao longo de ' + calc.num_parcelas + ' parcelas (Tabela Price)';\n  } else if (intencao === 'RESUMO_SEMANAL' && ctx.taxa_selic_anual) {\n    _caption_candidate = '📊 Selic, CDI e Poupança — taxa anual atual';\n  }\n} catch(e) {}\n\nif (chart_url) {\n  chart_caption = _caption_candidate || '📊 _Visualização do cálculo_';\n} else if (_caption_candidate && resposta && resposta.indexOf(_caption_candidate) === -1) {\n  // M-47: gráfico não foi gerado (URL vazia ou falha pré-WAHA) — anexa o recap\n  // ao texto da resposta para preservar a linha-síntese que o usuário esperava.\n  resposta = resposta + '\\n\\n' + _caption_candidate;\n  // M-51: marcar intencao com _INLINE_RECAP para auditoria no Supabase\n  if (intencao && !intencao.endsWith('_INLINE_RECAP')) intencao = intencao + '_INLINE_RECAP';\n}\n\nconst latencia_ms = ctx.ts_inicio ? (Date.now() - ctx.ts_inicio) : null;\n\n// M-10: Override intencao para logging de erro quando Classificador IA falhou\ntry {\n  const rc = $('Roteador Central').item.json;\n  if (rc.classificador_falhou === true && intencao !== 'ERRO_IA') {\n    intencao = 'ERRO_CLASSIFICADOR';\n  }\n} catch(e) {}\n\nreturn [{\n  json: {\n    resposta_final: resposta,\n    chatId: ctx.chatId,\n    session: ctx.session,\n    is_test_mode: ctx.is_test_mode || false,\n    proximo_estado: proximo_estado || ctx.proximo_estado || '',\n    nivel_novo: nivel_novo,\n    intencao: intencao,\n    historico_raw: ctx.historico_raw,\n    mensagem_usuario: ctx.mensagem_original,\n    marcar_onboarding: marcar_onboarding,\n    pontuacao_nova: ctx.pontuacao_nova,\n    quiz_respondido: ctx.quiz_respondido || false,\n    usou_ia: usou_ia,\n    latencia_ms: latencia_ms,\n    tom_emocional: ctx.tom_emocional || 'neutro',\n    nivel_usuario: ctx.nivel || 'leigo',\n    chart_url: chart_url,\n    chart_caption: chart_caption,\n    nota_feedback: nota_feedback\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4336,
+        3008
+      ],
+      "id": "ffc815ce-c082-4cc5-bca0-464ce08468ad",
+      "name": "Unificador de Respostas"
+    },
+    {
+      "parameters": {
+        "resource": "Chatting",
+        "operation": "Send Text",
+        "session": "={{ $json.session || 'default' }}",
+        "chatId": "={{ $json.chatId }}",
+        "text": "={{ $json.resposta_final }}",
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-waha.WAHA",
+      "typeVersion": 202411,
+      "position": [
+        4544,
+        3008
+      ],
+      "id": "0bb50162-05c6-4214-befd-34147bf10641",
+      "name": "Enviar WhatsApp",
+      "continueOnFail": true,
+      "credentials": {
+        "wahaApi": {
+          "id": "1v0hycD41DczBthI",
+          "name": "WAHA account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "usuarios",
+        "filterType": "manual",
+        "matchType": "anyFilter",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id_whatsapp",
+              "condition": "eq",
+              "keyValue": "={{ $('Unificador de Respostas').item.json.chatId }}"
+            }
+          ]
+        },
+        "dataToSend": "defineBelow",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "estado_ferramenta",
+              "fieldValue": "={{ $('Unificador de Respostas').item.json.proximo_estado || '' }}"
+            },
+            {
+              "fieldId": "nivel",
+              "fieldValue": "={{ $('Unificador de Respostas').item.json.nivel_novo || $('Roteador Central').item.json.nivel }}"
+            },
+            {
+              "fieldId": "onboarding_completo",
+              "fieldValue": "={{ $('Unificador de Respostas').item.json.marcar_onboarding ? true : ($('Roteador Central').item.json.onboarding_completo === true || $('Roteador Central').item.json.onboarding_completo === 'true') }}"
+            },
+            {
+              "fieldId": "historico_conversa",
+              "fieldValue": "={{ (() => { const ant = $('Unificador de Respostas').item.json.historico_raw || []; const arr = Array.isArray(ant) ? [...ant] : []; arr.push({role:'user', content: $('Unificador de Respostas').item.json.mensagem_usuario, timestamp: new Date().toISOString()}); arr.push({role:'assistant', content: $('Unificador de Respostas').item.json.resposta_final, timestamp: new Date().toISOString()}); return arr.slice(-20); })() }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        4736,
+        3008
+      ],
+      "id": "482d882f-2808-477d-96ee-a5bd15861fc1",
+      "name": "Salvar Supabase",
+      "continueOnFail": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "placeholder-supa-01",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "language": "javaScript",
+        "jsCode": "// ── M-44: Cache local da Selic via Workflow Static Data (TTL 12h) ──\n// Reduz latência (~150-300ms) e ~98% das chamadas à API do BCB.\n// Mantém mesma forma de saída do HTTP Request anterior (array [{data, valor}]),\n// para o Roteador Central continuar lendo via $('Buscar Taxa Selic').item.json.\n\nconst TTL_MS = 12 * 60 * 60 * 1000;\nconst SELIC_URL = 'https://api.bcb.gov.br/dados/serie/bcdata.sgs.11/dados/ultimos/1?formato=json';\n\nconst staticData = $getWorkflowStaticData('global');\nconst cache = staticData.selicCache;\nconst now = Date.now();\n\n// Cache hit válido → devolve sem rede\nif (cache && cache.fetchedAt && (now - cache.fetchedAt) < TTL_MS && cache.value) {\n  return [{ json: cache.value, _cacheStatus: 'hit', _cacheAgeMin: Math.round((now - cache.fetchedAt) / 60000) }];\n}\n\n// Cache miss / stale → busca BCB\ntry {\n  const res = await this.helpers.httpRequest({\n    method: 'GET',\n    url: SELIC_URL,\n    json: true,\n    timeout: 5000,\n  });\n  if (Array.isArray(res) && res[0] && res[0].valor) {\n    staticData.selicCache = { value: res, fetchedAt: now };\n    return [{ json: res, _cacheStatus: 'miss-stored' }];\n  }\n  // Resposta inesperada — devolve mesmo assim, Roteador tem fallback\n  return [{ json: res, _cacheStatus: 'miss-unexpected-shape' }];\n} catch (err) {\n  // Fallback 1: cache stale (mesmo expirado, melhor que perder)\n  if (cache && cache.value) {\n    return [{ json: cache.value, _cacheStatus: 'stale-fallback', _error: String(err && err.message) }];\n  }\n  // Fallback 2: sem cache — Roteador usa default 10% aa\n  return [{ json: [], _cacheStatus: 'fail', _error: String(err && err.message) }];\n}\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3120,
+        3008
+      ],
+      "id": "bc001122-3344-5566-7788-aabbccddeeff",
+      "name": "Buscar Taxa Selic",
+      "continueOnFail": true,
+      "alwaysOutputData": true,
+      "notes": "M-44: Cache local da Selic (TTL 12h) via getWorkflowStaticData(global).selicCache. Fallback HTTP ao BCB serie 11 em cache miss/stale; se HTTP falhar e houver cache antigo, devolve mesmo assim; senão, Roteador usa default 10% aa."
+    },
+    {
+      "parameters": {
+        "projectId": {
+          "__rl": true,
+          "value": "tcc-agente-financeiro-490421",
+          "mode": "id"
+        },
+        "modelName": "gemini-2.5-flash",
+        "options": {
+          "temperature": 0.1,
+          "maxOutputTokens": 768
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleVertex",
+      "typeVersion": 1,
+      "position": [
+        3432,
+        3420
+      ],
+      "id": "vert-clas-0011-2233-4455-6677889900aa",
+      "name": "Vertex - Classificador",
+      "credentials": {
+        "googleApi": {
+          "id": "RZHl3CZPcY4KIbCf",
+          "name": "Google Service Account account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "Voce e o classificador de intencoes do Farol Financeiro.\n\nUSUARIO: {{ $('Buscar Usuario').item.json.nome || 'Usuario' }}\nNIVEL: {{ $('Buscar Usuario').item.json.nivel || 'leigo' }}\nMENSAGEM ATUAL: {{ $('Dados').item.json.message }}\nHISTORICO (ultimas 3 trocas):\n{{ (() => { try { const h = JSON.parse($('Buscar Usuario').item.json.historico_conversa || '[]'); return h.slice(-6).map(m => (m.role==='user'?'U':'B') + ': ' + m.content).join('\\n'); } catch(e) { return ''; } })() }}\n\nResponda SOMENTE com JSON valido (sem markdown, sem explicacao):\n{\n  \"intencao\": \"MENU|STATUS|ONBOARDING|SALVAR_NIVEL|DEFINIR_NIVEL|TROCAR_NIVEL|QUIZ|RESUMO_SEMANAL|RESUMO_PESSOAL|FERRAMENTA|GLOSSARIO|ESQUECER|FEEDBACK|CALCULADORA_GERAL|CONVERSA\",\n  \"ferramenta\": \"JUROS_COMPOSTOS|COMPARADOR|METAS|PARCELAS|DICIONARIO|null\",\n  \"parametros\": {\n    \"valor\": null,\n    \"taxa\": null,\n    \"meses\": null,\n    \"objetivo\": null,\n    \"num_parcelas\": null,\n    \"termo\": null,\n    \"nivel_novo\": null\n  },\n  \"calculo_imediato\": false,\n  \"params_faltando\": [],\n  \"tom_emocional\": \"neutro|positivo|negativo|urgente\",\n  \"confianca\": 80,\n  \"resumo_contexto\": \"\"\n}\n\nREGRA ESPECIAL: Se o usuario digitar \"/feedback\", \"avaliar\", \"dar nota\", \"minha opiniao\", \"sugestao\" -> intencao = \"FEEDBACK\"\n\nREGRA ESPECIAL: Se o usuario digitar \"/historico\", \"meu historico\", \"o que ja fiz\", \"minhas consultas\", \"historico de uso\" -> intencao = \"RESUMO_PESSOAL\"\n\nREGRA ESPECIAL: Se o usuario mencionar \"esquecer\", \"apagar meus dados\", \"deletar minha conta\", \"remover dados\", \"lgpd\" ou \"/esquecer\" → intencao = \"ESQUECER\"\n}\n\nREGRA ESPECIAL: Se o usuario perguntar sobre calcular algo financeiro sem especificar qual ferramenta (ex: \"quero calcular\", \"me ajuda com um calculo\", \"como calcular\", \"tenho uma duvida de calculo\", \"calcular investimento\", \"fazer uma conta\") -> intencao = \"CALCULADORA_GERAL\"\n\nFEW-SHOT EXEMPLOS:\nUsuario: \"quero calcular um investimento\" -> {\"intencao\":\"CALCULADORA_GERAL\",\"ferramenta\":\"null\"}\nUsuario: \"como calcular juros?\" -> {\"intencao\":\"CALCULADORA_GERAL\",\"ferramenta\":\"null\"}\nUsuario: \"me ajuda com um calculo\" -> {\"intencao\":\"CALCULADORA_GERAL\",\"ferramenta\":\"null\"}\nUsuario: \"quero simular uma aplicacao\" -> {\"intencao\":\"CALCULADORA_GERAL\",\"ferramenta\":\"null\"}\nUsuario: \"tenho uma duvida de matematica financeira\" -> {\"intencao\":\"CALCULADORA_GERAL\",\"ferramenta\":\"null\"}\n\nREGRA ESPECIAL: Se o usuario digitar \"/nivel leigo\", \"/nivel intermediario\", \"/nivel avancado\", \"quero mudar meu nivel para\", \"muda meu nivel\", \"trocar nivel\", \"mudar nivel\" seguido de um nível específico -> intencao = \"TROCAR_NIVEL\" e parametros.nivel_novo = \"leigo\"|\"intermediario\"|\"avancado\"\nFEW-SHOT TROCAR_NIVEL:\nUsuario: \"/nivel leigo\" -> {\"intencao\":\"TROCAR_NIVEL\",\"parametros\":{\"nivel_novo\":\"leigo\"}}\nUsuario: \"/nivel intermediario\" -> {\"intencao\":\"TROCAR_NIVEL\",\"parametros\":{\"nivel_novo\":\"intermediario\"}}\nUsuario: \"/nivel avancado\" -> {\"intencao\":\"TROCAR_NIVEL\",\"parametros\":{\"nivel_novo\":\"avancado\"}}\nUsuario: \"muda meu nivel para avancado\" -> {\"intencao\":\"TROCAR_NIVEL\",\"parametros\":{\"nivel_novo\":\"avancado\"}}\nUsuario: \"quero ser intermediario\" -> {\"intencao\":\"TROCAR_NIVEL\",\"parametros\":{\"nivel_novo\":\"intermediario\"}}\nUsuario: \"1000 reais a 1% por 12 meses\" -> {\"intencao\":\"FERRAMENTA\",\"ferramenta\":\"JUROS_COMPOSTOS\",\"calculo_imediato\":true}\nUsuario: \"quanto rende 5000 na selic em 6 meses\" -> {\"intencao\":\"FERRAMENTA\",\"ferramenta\":\"COMPARADOR\",\"calculo_imediato\":true}\nUsuario: \"o que e CDI?\" -> {\"intencao\":\"GLOSSARIO\",\"ferramenta\":\"DICIONARIO\"}\n\n\nDEFINICAO de tom_emocional:\n- neutro: mensagem informativa, sem carga emocional\n- positivo: usuario animado, agradecendo, satisfeito\n- negativo: usuario insatisfeito, frustrado, reclamando\n- urgente: usuario expressa angústia, desespero, divida grave, situação de emergência financeira\n\nFEW-SHOT URGENTE:\nUsuario: \"to endividado nao sei o que fazer\" -> {\"intencao\":\"CONVERSA\",\"tom_emocional\":\"urgente\"}\nUsuario: \"preciso de ajuda urgente nao consigo pagar minhas dividas\" -> {\"intencao\":\"CONVERSA\",\"tom_emocional\":\"urgente\"}\nUsuario: \"estou desesperado com minhas financas\" -> {\"intencao\":\"CONVERSA\",\"tom_emocional\":\"urgente\"}\nUsuario: \"vou perder minha casa se nao resolver isso hoje\" -> {\"intencao\":\"CONVERSA\",\"tom_emocional\":\"urgente\"}\nUsuario: \"meu cartao foi bloqueado e preciso urgente\" -> {\"intencao\":\"CONVERSA\",\"tom_emocional\":\"urgente\"}\n\n\nCAMPO confianca (0-100): quao certo voce esta da classificacao:\n- 95-100: comando explicito (/status, /menu, /esquecer, /nivel, /historico, /feedback)\n- 80-94: intencao clarissima por palavras-chave (ex: \"calcular juros compostos de 1000\")\n- 60-79: intencao provavelmente correta mas mensagem ambigua (ex: \"me ajuda com uma conta\")\n- 0-59: mensagem muito vaga ou pode ser qualquer coisa → prefira CONVERSA\n\nFEW-SHOT CONFIANCA:\nUsuario: \"/status\" -> {\"intencao\":\"STATUS\",\"confianca\":100}\nUsuario: \"calcular juros compostos de R$5000 a 1% por 24 meses\" -> {\"intencao\":\"FERRAMENTA\",\"ferramenta\":\"JUROS_COMPOSTOS\",\"confianca\":97}\nUsuario: \"quero entender o tesouro direto\" -> {\"intencao\":\"GLOSSARIO\",\"ferramenta\":\"DICIONARIO\",\"confianca\":85}\nUsuario: \"me ajuda com umas contas\" -> {\"intencao\":\"CALCULADORA_GERAL\",\"confianca\":65}\nUsuario: \"nao sei o que fazer\" -> {\"intencao\":\"CONVERSA\",\"confianca\":45}\nUsuario: \"e dai\" -> {\"intencao\":\"CONVERSA\",\"confianca\":30}\n\nREGRAS de extracao de parametros:\n- \"5 mil\" = 5000, \"R$1.500\" = 1500\n- \"um ano\" = 12 meses, \"seis meses\" = 6, \"2 anos\" = 24\n- \"na selic\" ou \"selic\" = use taxa atual do Banco Central (nao preencha taxa)\n- Se TODOS os parametros necessarios estiverem presentes, calculo_imediato=true\n- JUROS_COMPOSTOS precisa de: valor + taxa + meses\n- COMPARADOR precisa de: valor + meses (taxa e opcional, usa Selic se omitida)\n- METAS precisa de: objetivo + valor + meses\n- PARCELAS precisa de: valor + taxa + num_parcelas\n- DICIONARIO precisa de: termo\n- params_faltando lista os nomes dos campos null obrigatorios",
+        "options": {
+          "batching": {}
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        3532,
+        3200
+      ],
+      "id": "classif-ia-0011-2233-4455-667788990011",
+      "name": "Classificador IA",
+      "continueOnFail": true,
+      "notes": "Classifica intencao e extrai parametros em one-shot. Substitui regex do Roteador Central."
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ JSON.stringify({ resposta: $json.resposta_final, nome: $json.nome || 'Usuario', intencao: $json.intencao || '', chart_url: $json.chart_url || '' }) }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type"
+              },
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        4544,
+        3200
+      ],
+      "id": "respond-test-ui-0001-farol",
+      "name": "Responder ao Webhook (Test UI)"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Compatível com WAHA (application/json) e Test UI (text/plain)\n// WAHA envia application/json → n8n coloca o objeto em $json.body automaticamente\n// Test UI envia text/plain → $json.body chega como STRING; precisa de parse manual\n// Em AMBOS os casos, devolvemos { body: <objeto> } para que os nós seguintes\n// continuem acessando $json.body.payload.from, $json.body.session, etc.\n\nlet body = $json.body;\n\n// Se body for string (Test UI com text/plain), faz parse\nif (typeof body === 'string') {\n  try { body = JSON.parse(body); } catch(e) {}\n}\n\n// Se já é objeto (WAHA com application/json), usa direto\n// Ambos os casos: devolve embrulhado em { body } para compatibilidade com nó Dados\nif (typeof body === 'object' && body !== null) {\n  return [{ json: { body: body } }];\n}\n\n// Fallback: n8n colocou tudo no $json raiz sem body wrapper\nif ($json.event) {\n  return [{ json: { body: $json } }];\n}\n\nreturn [{ json: { body: body || {} } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2520,
+        3008
+      ],
+      "id": "parse-body-test-ui-0001",
+      "name": "Parse Body (Test UI)"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "check-prod",
+              "leftValue": "={{ $json.is_test_mode }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "modo-prod-check-0001",
+      "name": "Modo Producao?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        3100,
+        1420
+      ]
+    },
+    {
+      "id": "salvar-interacao-0001-farol-tcc",
+      "name": "Salvar Interacao",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        4736,
+        3200
+      ],
+      "parameters": {
+        "operation": "create",
+        "tableId": "interacoes",
+        "dataToSend": "defineBelow",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "id_whatsapp",
+              "fieldValue": "={{ $('Unificador de Respostas').item.json.chatId }}"
+            },
+            {
+              "fieldId": "mensagem_usuario",
+              "fieldValue": "={{ $('Unificador de Respostas').item.json.mensagem_usuario || '' }}"
+            },
+            {
+              "fieldId": "mensagem_bot",
+              "fieldValue": "={{ $('Unificador de Respostas').item.json.resposta_final || '' }}"
+            },
+            {
+              "fieldId": "intencao",
+              "fieldValue": "={{ $('Unificador de Respostas').item.json.intencao || 'DESCONHECIDA' }}"
+            },
+            {
+              "fieldId": "tom_emocional",
+              "fieldValue": "={{ $('Unificador de Respostas').item.json.tom_emocional || 'neutro' }}"
+            },
+            {
+              "fieldId": "nivel_usuario",
+              "fieldValue": "={{ $('Unificador de Respostas').item.json.nivel_usuario || 'leigo' }}"
+            },
+            {
+              "fieldId": "latencia_ms",
+              "fieldValue": "={{ $('Unificador de Respostas').item.json.latencia_ms }}"
+            },
+            {
+              "fieldId": "usou_ia",
+              "fieldValue": "={{ $('Unificador de Respostas').item.json.usou_ia === true }}"
+            },
+            {
+              "fieldId": "nota_feedback",
+              "fieldValue": "={{ $('Unificador de Respostas').item.json.nota_feedback || null }}"
+            }
+          ]
+        }
+      },
+      "continueOnFail": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "placeholder-supa-01",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "id": "esquecer-del-redis-0003",
+      "name": "Limpar Redis",
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        4680,
+        3600
+      ],
+      "credentials": {
+        "redis": {
+          "id": "wiCfsnY1gaeFz2Jm",
+          "name": "Redis account"
+        }
+      },
+      "parameters": {
+        "operation": "delete",
+        "key": "={{ $('Roteador Central').item.json.chatId }}"
+      }
+    },
+    {
+      "id": "esquecer-resp-0004",
+      "name": "Montar Resposta Esquecer",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4900,
+        3600
+      ],
+      "parameters": {
+        "jsCode": "return [{\n  json: {\n    resposta: '✅ *Pronto! Conversa apagada.*\n\nO Farol Financeiro esqueceu nosso histórico e liberou qualquer ferramenta em andamento. Você pode começar do zero agora! 🧭',\n    intencao: 'ESQUECER',\n    proximo_estado: '',\n    chatId: $('Roteador Central').item.json.chatId,\n    session: $('Roteador Central').item.json.session,\n    is_test_mode: $('Roteador Central').item.json.is_test_mode || false\n  }\n}];"
+      }
+    },
+    {
+      "id": "quickchart-if-0001",
+      "name": "Tem Grafico?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        4760,
+        3008
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "check-chart-url",
+              "leftValue": "={{ $('Unificador de Respostas').item.json.chart_url }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "quickchart-waha-0002",
+      "name": "Enviar Imagem WhatsApp",
+      "type": "n8n-nodes-waha.WAHA",
+      "typeVersion": 202411,
+      "position": [
+        4980,
+        3008
+      ],
+      "credentials": {
+        "wahaApi": {
+          "id": "1v0hycD41DczBthI",
+          "name": "WAHA account"
+        }
+      },
+      "parameters": {
+        "resource": "Chatting",
+        "operation": "Send Image",
+        "session": "={{ $('Unificador de Respostas').item.json.session || 'default' }}",
+        "chatId": "={{ $('Unificador de Respostas').item.json.chatId }}",
+        "url": "={{ $('Unificador de Respostas').item.json.chart_url }}",
+        "caption": "={{ $('Unificador de Respostas').item.json.chart_caption || '📊 _Visualização do cálculo_' }}",
+        "requestOptions": {}
+      },
+      "continueOnFail": true
+    },
+    {
+      "id": "buscar-historico-001",
+      "name": "Buscar Historico Usuario",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        3800,
+        2900
+      ],
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "interacoes",
+        "returnAll": false,
+        "limit": 500,
+        "filterType": "manual",
+        "matchType": "anyFilter",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id_whatsapp",
+              "condition": "eq",
+              "keyValue": "={{ $('Roteador Central').item.json.chatId }}"
+            }
+          ]
+        }
+      },
+      "continueOnFail": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "placeholder-supa-01",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "id": "montar-resumo-001",
+      "name": "Montar Resumo Pessoal",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4040,
+        2900
+      ],
+      "parameters": {
+        "language": "javaScript",
+        "jsCode": "\nconst ctx = $('Roteador Central').item.json;\nconst chatId  = ctx.chatId;\nconst session = ctx.session;\nconst nome  = $('Buscar Usuario').item.json.nome  || 'Usuário';\nconst nivel = $('Buscar Usuario').item.json.nivel || 'leigo';\n\n// HTTP Request retorna um único item com array no $json\n// Supabase retornava um item por linha — suportamos os dois formatos\nconst rawItems = $input.all();\nlet items;\nif (rawItems.length === 1 && Array.isArray(rawItems[0].json)) {\n  // HTTP Request: $json é o array de linhas\n  items = rawItems[0].json.map(row => ({ json: row }));\n} else {\n  // Fallback: formato Supabase (um item por linha)\n  items = rawItems;\n}\nconst total = items.length;\n\nlet mensagem;\n\nif (total === 0) {\n  mensagem = `🧭 *Seu histórico no Farol Financeiro*\\n\\n` +\n    `Ainda não temos interações registradas, *${nome}*!\\n\\n` +\n    `Use */menu* para começar a explorar. 🚀`;\n} else {\n  // Contar por intenção\n  const counts = {};\n  let primeira = null, ultima = null;\n  for (const item of items) {\n    const intencao = item.json.intencao;\n    counts[intencao] = (counts[intencao] || 0) + 1;\n    const ts = new Date(item.json.criado_em);\n    if (!primeira || ts < primeira) primeira = ts;\n    if (!ultima   || ts > ultima)   ultima   = ts;\n  }\n\n  const emojis = {\n    FERRAMENTA: '🔢', CONVERSA: '💬', GLOSSARIO: '📚',\n    QUIZ: '🎯', RESUMO_SEMANAL: '📰', RESUMO_PESSOAL: '🧭',\n    JUROS_COMPOSTOS: '📈', COMPARADOR: '💰', METAS: '🎯',\n    PARCELAS: '🏠', DICIONARIO: '📚', CALCULADORA_GERAL: '🔢',\n    FEEDBACK: '⭐', TROCAR_NIVEL: '📊', CONVERSA_GERAL: '💬'\n  };\n  const nomeLabel = {\n    FERRAMENTA: 'Cálculos', CONVERSA: 'Conversas',\n    GLOSSARIO: 'Dicionário', QUIZ: 'Quiz',\n    RESUMO_SEMANAL: 'Resumo Semanal',\n    JUROS_COMPOSTOS: 'Juros Compostos', COMPARADOR: 'Comparador',\n    METAS: 'Metas', PARCELAS: 'Financiamento',\n    DICIONARIO: 'Dicionário', CALCULADORA_GERAL: 'Calculadora',\n    FEEDBACK: 'Avaliações', CONVERSA_GERAL: 'Conversas'\n  };\n  const excluir = new Set(['MENU','STATUS','ONBOARDING','SALVAR_NIVEL','DEFINIR_NIVEL','ESQUECER','RESUMO_PESSOAL']);\n\n  const linhas = Object.entries(counts)\n    .filter(([k]) => !excluir.has(k))\n    .sort((a, b) => b[1] - a[1])\n    .slice(0, 5)\n    .map(([k, v]) => `${emojis[k] || '•'} ${nomeLabel[k] || k}: *${v}x*`)\n    .join('\\n');\n\n  const fmt = (d) => d.toLocaleDateString('pt-BR', {day:'2-digit', month:'2-digit', year:'numeric'});\n  const hoje = new Date();\n  const ultimaLabel = ultima.toDateString() === hoje.toDateString() ? 'hoje' : fmt(ultima);\n\n  mensagem = `🧭 *Seu histórico no Farol Financeiro*\\n\\n` +\n    `Olá, *${nome}*! Você fez *${total} consulta${total !== 1 ? 's' : ''}* conosco:\\n\\n` +\n    `${linhas}\\n\\n` +\n    `📅 Primeira consulta: *${fmt(primeira)}*\\n` +\n    `🕐 Última consulta: *${ultimaLabel}*\\n\\n` +\n    `Nível atual: *${nivel}* | Use */menu* para continuar! 🚀`;\n}\n\nreturn [{ json: { resposta: mensagem, chatId, session, proximo_estado: '', intencao: 'RESUMO_PESSOAL' } }];\n"
+      }
+    },
+    {
+      "id": "montar-feedback-001",
+      "name": "Montar Feedback",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4040,
+        3120
+      ],
+      "parameters": {
+        "language": "javaScript",
+        "jsCode": "\nconst ctx   = $('Roteador Central').item.json;\nconst nome  = $('Buscar Usuario').item.json.nome || 'Usuário';\nconst msg   = (ctx.mensagem_original || ctx.mensagem || '').trim();\nconst estado = $('Buscar Usuario').item.json.estado_ferramenta || '';\n\nlet resposta, proximo_estado, nota_feedback = null;\n\nif (estado === 'aguardando_feedback') {\n  // Usuário respondeu — capturar nota 1-5\n  const match = msg.match(/[1-5]/);\n  const nota = match ? match[0] : null;\n  nota_feedback = nota ? parseInt(nota) : null;\n  const estrelas = nota ? '⭐'.repeat(parseInt(nota)) : '';\n\n  if (nota) {\n    resposta = `${estrelas} Obrigado pelo *${nota}/5*, ${nome}!\\n\\nSeu feedback é muito importante para o Farol Financeiro 🧭\\n\\nUse */menu* para continuar explorando!`;\n  } else {\n    resposta = `💬 Obrigado pela sua opinião, *${nome}*!\\n\\nSeu comentário foi registrado. Seguiremos melhorando!\\n\\nUse */menu* para continuar.`;\n  }\n  proximo_estado = '';\n} else {\n  // Primeira interação — pedir avaliação\n  resposta = `⭐ *Avalie o Farol Financeiro*\\n\\nOlá, *${nome}*! Quanto você avalia nossa experiência?\\n\\n` +\n    `*1* — Não atendeu minhas expectativas\\n` +\n    `*2* — Poderia ser melhor\\n` +\n    `*3* — Bom, mas pode melhorar\\n` +\n    `*4* — Muito bom!\\n` +\n    `*5* — Excelente, superou expectativas!\\n\\n` +\n    `Pode adicionar um comentário também 😊`;\n  proximo_estado = 'aguardando_feedback';\n}\n\nreturn [{ json: {\n  resposta,\n  chatId: ctx.chatId,\n  session: ctx.session,\n  proximo_estado,\n  intencao: 'FEEDBACK',\n  nota_feedback\n} }];\n"
+      }
+    },
+    {
+      "id": "buscar-stats-status-001",
+      "name": "Buscar Stats Usuario",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        3800,
+        2672
+      ],
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "interacoes",
+        "returnAll": false,
+        "limit": 200,
+        "filterType": "manual",
+        "matchType": "anyFilter",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id_whatsapp",
+              "condition": "eq",
+              "keyValue": "={{ $('Roteador Central').item.json.chatId }}"
+            }
+          ]
+        }
+      },
+      "continueOnFail": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "placeholder-supa-01",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "id": "limpar-historico-usuario",
+      "name": "Limpar Historico Usuario",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        4240,
+        3600
+      ],
+      "parameters": {
+        "operation": "update",
+        "tableId": "usuarios",
+        "filterType": "manual",
+        "matchType": "anyFilter",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id_whatsapp",
+              "condition": "eq",
+              "keyValue": "={{ $('Roteador Central').item.json.chatId }}"
+            }
+          ]
+        },
+        "dataToSend": "defineBelow",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "historico_conversa",
+              "fieldValue": "={{ [] }}"
+            },
+            {
+              "fieldId": "estado_ferramenta",
+              "fieldValue": ""
+            }
+          ]
+        }
+      },
+      "continueOnFail": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "placeholder-supa-01",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const ctx = $('Roteador Central').item.json;\n\nconst resposta = `*Calculadoras do Farol Financeiro* 🧮\\n\\nQual cálculo você quer fazer?\\n\\n1️⃣ *Juros Compostos* — quanto rende meu dinheiro?\\n   _Ex: \"1000 reais a 1% por 12 meses\"_\\n\\n2️⃣ *Comparador* — Selic vs CDB vs Poupança\\n   _Ex: \"5000 reais por 6 meses\"_\\n\\n3️⃣ *Metas* — quanto poupar por mês para atingir um objetivo\\n   _Ex: \"viagem de 15 mil em 24 meses\"_\\n\\n4️⃣ *Parcelas/Financiamento* — qual o valor da prestação\\n   _Ex: \"carro de 50 mil, 1.5% ao mês, 48 parcelas\"_\\n\\n💡 _Você também pode descrever o que quer calcular diretamente — eu identifico a ferramenta certa automaticamente!_`;\n\nreturn [{ json: {\n  resposta,\n  chatId: ctx.chatId,\n  session: ctx.session,\n  proximo_estado: '',\n  intencao: 'CALCULADORA_GERAL'\n} }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4032,
+        3600
+      ],
+      "id": "calc-geral-aa01-bb02-cc03-dd04ee05ff06",
+      "name": "Montar Resposta Calculadora Geral"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-ai-output-001",
+              "leftValue": "={{ $json.output }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        4240,
+        3168
+      ],
+      "id": "if-verify-ia-0002-m04-farol",
+      "name": "Verificar Output IA"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: { resposta: '⚠️ O assistente está sobrecarregado agora. Tente novamente em instantes.' } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4240,
+        3370
+      ],
+      "id": "code-fallback-ia-0003-m04-farol",
+      "name": "Montar Fallback IA"
+    },
+    {
+      "id": "atualizar-nivel-m05-farol",
+      "name": "Atualizar Nivel Usuario",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        4240,
+        3760
+      ],
+      "parameters": {
+        "operation": "update",
+        "tableId": "usuarios",
+        "filterType": "manual",
+        "matchType": "anyFilter",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id_whatsapp",
+              "condition": "eq",
+              "keyValue": "={{ $('Roteador Central').item.json.chatId }}"
+            }
+          ]
+        },
+        "dataToSend": "defineBelow",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "nivel",
+              "fieldValue": "={{ ($('Roteador Central').item.json.classif_debug?.parametros?.nivel_novo || 'leigo').toLowerCase() }}"
+            }
+          ]
+        }
+      },
+      "continueOnFail": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "placeholder-supa-01",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "id": "montar-resp-nivel-m05-farol",
+      "name": "Montar Resposta Nivel",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4440,
+        3760
+      ],
+      "parameters": {
+        "jsCode": "const ctx = $('Roteador Central').item.json;\nconst nivelNovo = (ctx.classif_debug?.parametros?.nivel_novo || 'leigo').toLowerCase();\nconst nivelValido = ['leigo','intermediario','avancado'].includes(nivelNovo) ? nivelNovo : 'leigo';\nconst emoji = nivelValido === 'avancado' ? '🚀' : nivelValido === 'intermediario' ? '📈' : '📚';\nconst descricao = nivelValido === 'avancado'\n  ? 'Vou usar linguagem técnica, estratégias avançadas e falar sobre indicadores e análise de mercado.'\n  : nivelValido === 'intermediario'\n  ? 'Vou balancear exemplos práticos com conceitos um pouco mais elaborados.'\n  : 'Vou explicar tudo com clareza, sem termos difíceis e com exemplos do dia a dia.';\nconst resposta = `Nível atualizado para *${nivelValido}*! ${emoji}\\n\\n${descricao}\\n\\nUse */ajuda* para ver tudo que posso fazer por você, *${ctx.nome || 'usuário'}*!`;\nreturn [{ json: { resposta, nivel_novo: nivelValido, chatId: ctx.chatId, session: ctx.session, proximo_estado: '', intencao: 'TROCAR_NIVEL' } }];\n"
+      }
+    },
+    {
+      "id": "healthcheck-webhook-001-farol",
+      "name": "Healthcheck Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        2416,
+        4040
+      ],
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "healthcheck",
+        "options": {},
+        "responseMode": "responseNode"
+      }
+    },
+    {
+      "id": "healthcheck-code-0002-farol",
+      "name": "Healthcheck Code",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2720,
+        4040
+      ],
+      "parameters": {
+        "jsCode": "// ── M-46: Healthcheck do Farol Financeiro ──\n// Retorna status do sistema sem consultar Supabase.\n// Verifica cache da Selic via Workflow Static Data (M-44).\n\nconst staticData = $getWorkflowStaticData('global');\nconst now = Date.now();\n\n// Age do cache da Selic\nlet selic_cache_age_min = null;\nif (staticData && staticData.selicCacheTs) {\n  selic_cache_age_min = Math.round((now - staticData.selicCacheTs) / 60000);\n}\nconst TTL_SELIC_MIN = 720; // 12 h — mesmo TTL da M-44\nconst selic_cache_status =\n  selic_cache_age_min === null ? 'empty' :\n  selic_cache_age_min < TTL_SELIC_MIN ? 'fresh' : 'stale';\n\nreturn [{\n  json: {\n    status: 'ok',\n    timestamp: new Date().toISOString(),\n    selic_cache: {\n      age_min: selic_cache_age_min,\n      status: selic_cache_status,\n      ttl_min: TTL_SELIC_MIN,\n      cached_value: staticData && staticData.selicAnual\n        ? parseFloat(staticData.selicAnual.toFixed(2))\n        : null\n    },\n    uptime_note: 'n8n ok',\n    workflow: 'TCC-BotFinanceiro-v3-FINAL',\n    version: 'v3'\n  }\n}];"
+      }
+    },
+    {
+      "id": "healthcheck-respond-003-farol",
+      "name": "Healthcheck Respond",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        3024,
+        4040
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "name": "Cache-Control",
+                "value": "no-store, no-cache, must-revalidate"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "metricas-webhook-001-farol",
+      "name": "Metricas Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        2416,
+        4240
+      ],
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "metricas",
+        "options": {},
+        "responseMode": "responseNode"
+      }
+    },
+    {
+      "id": "metricas-respond-003-farol",
+      "name": "Metricas Respond",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        3024,
+        4240
+      ],
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json._prom_format ? $json._prom_body : JSON.stringify($json) }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Content-Type",
+                "value": "={{ $json._prom_format ? 'text/plain; version=0.0.4; charset=utf-8' : 'application/json' }}"
+              },
+              {
+                "name": "Vary",
+                "value": "Accept"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "export-csv-webhook-001-farol",
+      "name": "Export CSV Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        2416,
+        4440
+      ],
+      "parameters": {
+        "path": "export-csv",
+        "httpMethod": "GET",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "export-csv-respond-003-farol",
+      "name": "Export CSV Respond",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        3024,
+        4440
+      ],
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.csv_content }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/csv; charset=utf-8"
+              },
+              {
+                "name": "Content-Disposition",
+                "value": "attachment; filename=\"farol-interacoes.csv\""
+              },
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "sus-stats-webhook-001-farol",
+      "name": "SUS Stats Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        2416,
+        4640
+      ],
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "sus-stats",
+        "options": {},
+        "responseMode": "responseNode"
+      }
+    },
+    {
+      "id": "sus-stats-code-002-farol",
+      "name": "SUS Stats Code",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2720,
+        4640
+      ],
+      "parameters": {
+        "jsCode": "// ── M-69 + M-72 + M-89 + M-81: Endpoint /sus-stats — Métricas SUS do Farol Financeiro ──\n// Lê o JSON gerado por tcc-calcular-sus.py (sus-resultados.json) e devolve\n// estatísticas agregadas para integração com o dashboard-tcc.html (M-67).\n// Ref: Brooke (1996); Bangor, Kortum & Miller (2008).\n//\n// M-72 (sessão 16): cache em Workflow Static Data (TTL 60 s) + bypass via ?force=1.\n//   Reduz I/O de leitura de arquivo ~98 % no caminho do dashboard (auto-refresh).\n//   Mantém o mesmo schema de saída — adiciona apenas campos `_cache` e `_cache_age_s`.\n//\n// M-89 (sessão 25): ETag + If-None-Match.\n//   Calcula ETag djb2 do JSON de resultado; devolve 304 semântico com\n//   {_etag_match:true} quando cliente enviou If-None-Match igual ao ETag atual.\n//   O Respond node lê _etag_match para emitir status 304.\n//\n// M-81 (sessão 26): Contadores hit/miss persistentes em Static Data.\n//   Incrementa susStatsHits (cache hit) ou susStatsMisses (cache miss) a cada chamada.\n//   Expõe _lifetime_hits e _lifetime_misses em todos os payloads de resposta.\n//   Métrica concreta de eficiência de caching para o Cap. 4 do TCC.\n\nconst fs = require('fs');\n\n// ── M-89: ETag helper (djb2 32-bit) ─────────────────────────────────────\nfunction _computeETag(obj) {\n  const s = JSON.stringify(obj);\n  let h = 5381;\n  for (let i = 0; i < s.length; i++) {\n    h = ((h << 5) + h) + s.charCodeAt(i);\n    h = h & h; // mantém 32-bit signed\n  }\n  return '\"' + (h >>> 0).toString(16) + '\"'; // unsigned hex com aspas HTTP\n}\n\n// ── M-89: ler If-None-Match do request antes de qualquer return ──────────\nlet _ifNoneMatch = null;\ntry {\n  const _hdr = ($input.first() && $input.first().json && $input.first().json.headers)\n    ? $input.first().json.headers : {};\n  _ifNoneMatch = _hdr['if-none-match'] || _hdr['If-None-Match'] || null;\n} catch (_) { /* ignora */ }\n\nconst FILE_PATHS = [\n  '/data/sus-resultados.json',\n  '/files/sus-resultados.json',\n  '/home/node/.n8n/sus-resultados.json',\n  '/data/analise/sus-resultados.json',\n  '/files/analise/sus-resultados.json',\n  '/home/node/.n8n/analise/sus-resultados.json'\n];\n\n// ── M-72: cache + force ───────────────────────────────────────────────────\nconst TTL_MS = 60 * 1000; // 60 s — janela curta porque o dashboard pode dar refresh\nconst staticData = $getWorkflowStaticData('global');\nconst now = Date.now();\n\nlet force = false;\ntry {\n  const inJson = $input.first() && $input.first().json ? $input.first().json : null;\n  const q = inJson && inJson.query ? inJson.query : null;\n  if (q) {\n    const v = q.force;\n    if (v === '1' || v === 1 || v === true || v === 'true') force = true;\n  }\n} catch (e) {\n  // ignora — sem query ainda funciona\n}\n\n// ── M-81: Inicializar e incrementar contadores hit/miss ───────────────────\nif (typeof staticData.susStatsHits !== 'number') staticData.susStatsHits = 0;\nif (typeof staticData.susStatsMisses !== 'number') staticData.susStatsMisses = 0;\n\nconst _isHit = !force &&\n  staticData.susStatsCache && staticData.susStatsCache.fetchedAt &&\n  (now - staticData.susStatsCache.fetchedAt) < TTL_MS &&\n  staticData.susStatsCache.value;\n\nif (_isHit) {\n  staticData.susStatsHits++;\n} else {\n  staticData.susStatsMisses++;\n}\n\nconst _lhits = staticData.susStatsHits;\nconst _lmiss = staticData.susStatsMisses;\n\nif (_isHit) {\n  const ageS = Math.round((now - staticData.susStatsCache.fetchedAt) / 1000);\n  // ── M-89: ETag no caminho de cache hit ───────────────────────────────\n  const _etagHit = _computeETag(staticData.susStatsCache.value);\n  if (_ifNoneMatch !== null && _ifNoneMatch === _etagHit) {\n    return [{ json: { _etag_match: true, _etag: _etagHit, _cache: 'hit', _cache_age_s: ageS, _cache_ttl_s: 60, _lifetime_hits: _lhits, _lifetime_misses: _lmiss } }];\n  }\n  return [{ json: Object.assign({}, staticData.susStatsCache.value, {\n    _cache: 'hit',\n    _cache_age_s: ageS,\n    _cache_ttl_s: 60,\n    _etag: _etagHit,\n    _etag_match: false,\n    _lifetime_hits: _lhits,\n    _lifetime_misses: _lmiss\n  }) }];\n}\n\n// ── Leitura do arquivo ────────────────────────────────────────────────────\nlet raw = null;\nlet sourcePath = null;\nlet erro = null;\n\nfor (const p of FILE_PATHS) {\n  try {\n    if (fs.existsSync(p)) {\n      raw = fs.readFileSync(p, 'utf8');\n      sourcePath = p;\n      break;\n    }\n  } catch (e) {\n    // ignora; tenta próximo path\n  }\n}\n\nlet dados = null;\nif (raw) {\n  try {\n    dados = JSON.parse(raw);\n  } catch (e) {\n    erro = 'parse: ' + e.message;\n  }\n}\n\n// ── Classificação adjetiva idêntica ao tcc-calcular-sus.py ──\n// (Bangor, Kortum & Miller, 2008 — 6 categorias)\nfunction adjetivoBangor(score) {\n  if (score < 25) return 'pior_imaginavel';\n  if (score < 39) return 'pobre';\n  if (score < 52) return 'ok';\n  if (score < 68) return 'bom';\n  if (score < 81) return 'excelente';\n  return 'melhor_imaginavel';\n}\n\n// ── Tabela t-Student (alpha=0.05 bilateral) para amostras pequenas ──\nconst T_TABLE = {\n  1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571, 6: 2.447, 7: 2.365,\n  8: 2.306, 9: 2.262, 10: 2.228, 11: 2.201, 12: 2.179, 13: 2.160, 14: 2.145,\n  15: 2.131, 16: 2.120, 17: 2.110, 18: 2.101, 19: 2.093, 20: 2.086,\n  21: 2.080, 22: 2.074, 23: 2.069, 24: 2.064, 25: 2.060, 26: 2.056,\n  27: 2.052, 28: 2.048, 29: 2.045\n};\nfunction tCritico(df) {\n  if (df <= 0) return null;\n  if (df >= 30) return 1.96;\n  return T_TABLE[df] || 2.045;\n}\n\nconst respondentes =\n  dados && Array.isArray(dados.respondentes) ? dados.respondentes : [];\nconst scores = respondentes\n  .map(r => (r && typeof r.score === 'number' ? r.score : null))\n  .filter(s => s !== null && !isNaN(s));\nconst N = scores.length;\n\nlet media = null;\nlet std = null;\nlet ic95 = null;\nlet minScore = null;\nlet maxScore = null;\nlet classificacaoMedia = null;\n\nif (N > 0) {\n  const soma = scores.reduce((a, b) => a + b, 0);\n  media = soma / N;\n  minScore = Math.min.apply(null, scores);\n  maxScore = Math.max.apply(null, scores);\n  classificacaoMedia = adjetivoBangor(media);\n\n  if (N >= 2) {\n    const variance =\n      scores.reduce((a, b) => a + Math.pow(b - media, 2), 0) / (N - 1);\n    std = Math.sqrt(variance);\n    const t = tCritico(N - 1);\n    const margem = t * std / Math.sqrt(N);\n    ic95 = {\n      inferior: Math.round((media - margem) * 100) / 100,\n      superior: Math.round((media + margem) * 100) / 100,\n      t_critico: t,\n      margem: Math.round(margem * 100) / 100\n    };\n  }\n}\n\nconst distribuicao_bangor = {\n  pior_imaginavel: 0,\n  pobre: 0,\n  ok: 0,\n  bom: 0,\n  excelente: 0,\n  melhor_imaginavel: 0\n};\nfor (const s of scores) {\n  distribuicao_bangor[adjetivoBangor(s)]++;\n}\n\nconst status =\n  erro ? 'erro' :\n  N === 0 ? 'sem_dados' :\n  N < 3 ? 'amostra_pequena' :\n  'ok';\n\nconst result = {\n  status: status,\n  timestamp: new Date().toISOString(),\n  n: N,\n  media: media != null ? Math.round(media * 100) / 100 : null,\n  std: std != null ? Math.round(std * 100) / 100 : null,\n  ic95: ic95,\n  min: minScore,\n  max: maxScore,\n  distribuicao_bangor: distribuicao_bangor,\n  threshold_industria: 68,\n  classificacao_media: classificacaoMedia,\n  source_path: sourcePath,\n  last_updated: dados && dados.metadata && dados.metadata.ultima_atualizacao_utc ? dados.metadata.ultima_atualizacao_utc : null,\n  erro: erro,\n  workflow: 'TCC-BotFinanceiro-v3-FINAL',\n  version: 'v3',\n  referencias: ['Brooke (1996)', 'Bangor, Kortum & Miller (2008)']\n};\n\n// ── M-72: persiste no cache (mesmo em sem_dados/erro — economiza I/O até TTL expirar) ──\nstaticData.susStatsCache = { value: result, fetchedAt: now };\n\n// ── M-89: ETag no caminho de miss ────────────────────────────────────────\nconst _etagFresh = _computeETag(result);\nif (_ifNoneMatch !== null && _ifNoneMatch === _etagFresh) {\n  return [{ json: { _etag_match: true, _etag: _etagFresh, _cache: force ? 'force-miss-stored' : 'miss-stored', _cache_age_s: 0, _cache_ttl_s: 60, _lifetime_hits: _lhits, _lifetime_misses: _lmiss } }];\n}\nreturn [{ json: Object.assign({}, result, {\n  _cache: force ? 'force-miss-stored' : 'miss-stored',\n  _cache_age_s: 0,\n  _cache_ttl_s: 60,\n  _etag: _etagFresh,\n  _etag_match: false,\n  _lifetime_hits: _lhits,\n  _lifetime_misses: _lmiss\n}) }];\n"
+      }
+    },
+    {
+      "id": "sus-stats-respond-003-farol",
+      "name": "SUS Stats Respond",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        3024,
+        4640
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "name": "Cache-Control",
+                "value": "max-age=60"
+              },
+              {
+                "name": "X-Cache-Status",
+                "value": "={{ $json._cache }}"
+              },
+              {
+                "name": "Vary",
+                "value": "Accept"
+              },
+              {
+                "name": "ETag",
+                "value": "={{ $json._etag }}"
+              }
+            ]
+          },
+          "responseCode": "={{ $json._etag_match ? 304 : 200 }}"
+        }
+      }
+    },
+    {
+      "id": "outliers-stats-webhook-001-farol",
+      "name": "Outliers Stats Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        2416,
+        4800
+      ],
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "outliers-stats",
+        "options": {},
+        "responseMode": "responseNode"
+      }
+    },
+    {
+      "id": "outliers-stats-code-002-farol",
+      "name": "Outliers Stats Code",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2720,
+        4800
+      ],
+      "parameters": {
+        "jsCode": "// ── M-74 + M-72 + M-89 + M-81: Endpoint /outliers-stats — Qualidade do instrumento SUS ──\n// Lê o JSON gerado por tcc-grafico-sus.py --outliers (sus-outliers.json)\n// e devolve o sumário do auto-tag de outliers (M-68) para o dashboard\n// renderizar um BADGE de qualidade dos dados SUS.\n//\n// Fecha o ciclo M-65 → M-68 → M-69 → M-74:\n//   M-65 (figs SUS) → M-68 (auto-tag) → M-69 (/sus-stats) → M-74 (/outliers-stats).\n//\n// M-72 (sessão 16): cache em Workflow Static Data (TTL 60 s) + bypass via ?force=1.\n//   Idêntico em comportamento ao /sus-stats; reduz I/O sem afetar correção.\n//\n// M-89 (sessão 25): ETag + If-None-Match.\n//   Calcula ETag djb2 do JSON de resultado; devolve 304 semântico com\n//   {_etag_match:true} quando cliente enviou If-None-Match igual ao ETag atual.\n//\n// M-81 (sessão 26): Contadores hit/miss persistentes em Static Data.\n//   Incrementa outliersStatsHits (cache hit) ou outliersStatsMisses (cache miss).\n//   Expõe _lifetime_hits e _lifetime_misses em todos os payloads de resposta.\n//\n// Refs: Tukey (1977) — boxplot 2σ; Meade & Craig (2012) — careless responding.\n\nconst fs = require('fs');\n\n// ── M-89: ETag helper (djb2 32-bit) ─────────────────────────────────────\nfunction _computeETag(obj) {\n  const s = JSON.stringify(obj);\n  let h = 5381;\n  for (let i = 0; i < s.length; i++) {\n    h = ((h << 5) + h) + s.charCodeAt(i);\n    h = h & h;\n  }\n  return '\"' + (h >>> 0).toString(16) + '\"';\n}\n\n// ── M-89: ler If-None-Match antes de qualquer return ────────────────────\nlet _ifNoneMatch = null;\ntry {\n  const _hdr = ($input.first() && $input.first().json && $input.first().json.headers)\n    ? $input.first().json.headers : {};\n  _ifNoneMatch = _hdr['if-none-match'] || _hdr['If-None-Match'] || null;\n} catch (_) { /* ignora */ }\n\nconst FILE_PATHS = [\n  '/data/sus-outliers.json',\n  '/files/sus-outliers.json',\n  '/home/node/.n8n/sus-outliers.json',\n  '/data/analise/sus-outliers.json',\n  '/files/analise/sus-outliers.json',\n  '/home/node/.n8n/analise/sus-outliers.json'\n];\n\n// ── M-72: cache + force ───────────────────────────────────────────────────\nconst TTL_MS = 60 * 1000; // 60 s\nconst staticData = $getWorkflowStaticData('global');\nconst now = Date.now();\n\nlet force = false;\ntry {\n  const inJson = $input.first() && $input.first().json ? $input.first().json : null;\n  const q = inJson && inJson.query ? inJson.query : null;\n  if (q) {\n    const v = q.force;\n    if (v === '1' || v === 1 || v === true || v === 'true') force = true;\n  }\n} catch (e) {\n  // ignora — sem query ainda funciona\n}\n\n// ── M-81: Inicializar e incrementar contadores hit/miss ───────────────────\nif (typeof staticData.outliersStatsHits !== 'number') staticData.outliersStatsHits = 0;\nif (typeof staticData.outliersStatsMisses !== 'number') staticData.outliersStatsMisses = 0;\n\nconst _isHit = !force &&\n  staticData.outliersStatsCache && staticData.outliersStatsCache.fetchedAt &&\n  (now - staticData.outliersStatsCache.fetchedAt) < TTL_MS &&\n  staticData.outliersStatsCache.value;\n\nif (_isHit) {\n  staticData.outliersStatsHits++;\n} else {\n  staticData.outliersStatsMisses++;\n}\n\nconst _lhits = staticData.outliersStatsHits;\nconst _lmiss = staticData.outliersStatsMisses;\n\nif (_isHit) {\n  const ageS = Math.round((now - staticData.outliersStatsCache.fetchedAt) / 1000);\n  // ── M-89: ETag no caminho de cache hit ───────────────────────────────\n  const _etagHit = _computeETag(staticData.outliersStatsCache.value);\n  if (_ifNoneMatch !== null && _ifNoneMatch === _etagHit) {\n    return [{ json: { _etag_match: true, _etag: _etagHit, _cache: 'hit', _cache_age_s: ageS, _cache_ttl_s: 60, _lifetime_hits: _lhits, _lifetime_misses: _lmiss } }];\n  }\n  return [{ json: Object.assign({}, staticData.outliersStatsCache.value, {\n    _cache: 'hit',\n    _cache_age_s: ageS,\n    _cache_ttl_s: 60,\n    _etag: _etagHit,\n    _etag_match: false,\n    _lifetime_hits: _lhits,\n    _lifetime_misses: _lmiss\n  }) }];\n}\n\n// ── Leitura do arquivo ────────────────────────────────────────────────────\nlet raw = null;\nlet sourcePath = null;\nlet erro = null;\n\nfor (const p of FILE_PATHS) {\n  try {\n    if (fs.existsSync(p)) {\n      raw = fs.readFileSync(p, 'utf8');\n      sourcePath = p;\n      break;\n    }\n  } catch (e) {\n    // ignora; tenta próximo path\n  }\n}\n\nlet dados = null;\nif (raw) {\n  try {\n    dados = JSON.parse(raw);\n  } catch (e) {\n    erro = 'parse: ' + e.message;\n  }\n}\n\n// ── Extrair resumo defensivamente ──\nconst analise = (dados && dados.analise) ? dados.analise : null;\nconst resumo = (analise && analise.resumo) ? analise.resumo : null;\n\nconst N = resumo && typeof resumo.n === 'number' ? resumo.n : 0;\nconst totalFlags =\n  resumo && typeof resumo.total_flags === 'number' ? resumo.total_flags : 0;\nconst respondentesUnicosFlagados =\n  resumo && typeof resumo.respondentes_unicos_flagados === 'number'\n    ? resumo.respondentes_unicos_flagados : 0;\n\n// Contagem por categoria (independente do resumo)\nconst porCategoria = {\n  score_outlier: analise && Array.isArray(analise.outliers_score) ? analise.outliers_score.length : 0,\n  straight_lining: analise && Array.isArray(analise.straight_lining) ? analise.straight_lining.length : 0,\n  alternancia: analise && Array.isArray(analise.alternancia) ? analise.alternancia.length : 0\n};\n\n// Status hierárquico\nconst status =\n  erro ? 'erro' :\n  (!resumo || N === 0) ? 'sem_dados' :\n  'ok';\n\n// Badge para o dashboard\nlet badge = 'cinza';\nif (status === 'ok') {\n  if (totalFlags === 0) badge = 'verde';\n  else if (totalFlags === 1) badge = 'ambar';\n  else badge = 'vermelho';\n}\n\nconst result = {\n  status: status,\n  timestamp: new Date().toISOString(),\n  n: N,\n  total_flags: totalFlags,\n  respondentes_unicos_flagados: respondentesUnicosFlagados,\n  por_categoria: porCategoria,\n  limite_inf: resumo ? resumo.limite_inf : null,\n  limite_sup: resumo ? resumo.limite_sup : null,\n  media: resumo ? resumo.media : null,\n  std: resumo ? resumo.std : null,\n  badge: badge,\n  source_path: sourcePath,\n  last_updated: dados && dados.gerado_em_utc ? dados.gerado_em_utc : null,\n  fonte_dados: dados && dados.fonte ? dados.fonte : null,\n  erro: erro,\n  workflow: 'TCC-BotFinanceiro-v3-FINAL',\n  version: 'v3',\n  referencias: ['Tukey (1977)', 'Meade & Craig (2012)']\n};\n\n// ── M-72: persiste no cache ──\nstaticData.outliersStatsCache = { value: result, fetchedAt: now };\n\n// ── M-89: ETag no caminho de miss ────────────────────────────────────────\nconst _etagFresh = _computeETag(result);\nif (_ifNoneMatch !== null && _ifNoneMatch === _etagFresh) {\n  return [{ json: { _etag_match: true, _etag: _etagFresh, _cache: force ? 'force-miss-stored' : 'miss-stored', _cache_age_s: 0, _cache_ttl_s: 60, _lifetime_hits: _lhits, _lifetime_misses: _lmiss } }];\n}\nreturn [{ json: Object.assign({}, result, {\n  _cache: force ? 'force-miss-stored' : 'miss-stored',\n  _cache_age_s: 0,\n  _cache_ttl_s: 60,\n  _etag: _etagFresh,\n  _etag_match: false,\n  _lifetime_hits: _lhits,\n  _lifetime_misses: _lmiss\n}) }];\n"
+      }
+    },
+    {
+      "id": "outliers-stats-respond-003-farol",
+      "name": "Outliers Stats Respond",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        3024,
+        4800
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "name": "Cache-Control",
+                "value": "max-age=60"
+              },
+              {
+                "name": "X-Cache-Status",
+                "value": "={{ $json._cache }}"
+              },
+              {
+                "name": "Vary",
+                "value": "Accept"
+              },
+              {
+                "name": "ETag",
+                "value": "={{ $json._etag }}"
+              }
+            ]
+          },
+          "responseCode": "={{ $json._etag_match ? 304 : 200 }}"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "farol-health",
+        "options": {},
+        "responseMode": "responseNode"
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        2416,
+        5000
+      ],
+      "id": "farol-health-webhook-001",
+      "name": "Farol Health Webhook",
+      "webhookId": "f5a701e8-ceaa-4c9e-a40b-7bdf5a2dffba"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ── M-76 + M-98 + M-85: Endpoint /farol-health — Consolidação de saúde do Farol ──\n// Combina os sinais existentes em UMA chamada para o dashboard:\n//   - selic_cache (M-44)           ← staticData.selicCacheTs / selicAnual\n//   - sus_summary  (M-69+M-72)     ← staticData.susStatsCache\n//   - outliers_summary (M-74+M-72) ← staticData.outliersStatsCache\n//   - cache_efficiency (M-98)      ← staticData.susStats*/outliersStats* (populados por M-81)\n//   - ?expand=metricas (M-85)      ← staticData.metricasLastSnapshot (populado por Metricas Code)\n//   - ?expand=rss (M-85)           ← not_available (Static Data separado no Farol-Alertas)\n//\n// Não consulta Supabase, não faz I/O de arquivo: lê apenas Workflow Static Data.\n// Isso garante latência ~0 ms e desacopla o dashboard de N requisições paralelas.\n// Refs: Newman (2015) — \"Building Microservices\", health endpoints; SRE Book §5.\n\nconst staticData = $getWorkflowStaticData('global');\nconst now = Date.now();\n\n// ── M-85: parse ?expand= ──\nconst _inJson = $input.first() && $input.first().json ? $input.first().json : {};\nconst _expandParam = (_inJson.query && _inJson.query.expand) ? String(_inJson.query.expand) : '';\nconst _expandList = _expandParam.split(',').map(function(s){ return s.trim().toLowerCase(); });\nconst expandMetricas = _expandList.indexOf('metricas') !== -1;\nconst expandRss      = _expandList.indexOf('rss') !== -1;\n\n// ── Selic cache (mesma lógica do /healthcheck) ──\nconst TTL_SELIC_MIN = 720; // 12 h\nlet selic_age_min = null;\nif (staticData && staticData.selicCacheTs) {\n  selic_age_min = Math.round((now - staticData.selicCacheTs) / 60000);\n}\nconst selic_status =\n  selic_age_min === null ? 'empty' :\n  selic_age_min < TTL_SELIC_MIN ? 'fresh' : 'stale';\n\nconst selic_component = {\n  status: selic_status,\n  age_min: selic_age_min,\n  ttl_min: TTL_SELIC_MIN,\n  cached_value: staticData && typeof staticData.selicAnual === 'number'\n    ? Math.round(staticData.selicAnual * 100) / 100\n    : null\n};\n\n// ── SUS summary (lê cache populado por /sus-stats) ──\nlet sus_component;\nif (staticData && staticData.susStatsCache && staticData.susStatsCache.value) {\n  const v = staticData.susStatsCache.value;\n  const cacheAgeS = staticData.susStatsCache.fetchedAt\n    ? Math.round((now - staticData.susStatsCache.fetchedAt) / 1000)\n    : null;\n  sus_component = {\n    status: v.status || 'desconhecido',\n    n: typeof v.n === 'number' ? v.n : 0,\n    media: typeof v.media === 'number' ? v.media : null,\n    classificacao_media: v.classificacao_media || null,\n    threshold_industria: typeof v.threshold_industria === 'number' ? v.threshold_industria : 68,\n    cache_age_s: cacheAgeS,\n    cache_ttl_s: 60\n  };\n} else {\n  sus_component = {\n    status: 'not_cached',\n    hint: 'Chamar GET /webhook/sus-stats ao menos uma vez para popular o cache.'\n  };\n}\n\n// ── Outliers summary (lê cache populado por /outliers-stats) ──\nlet outliers_component;\nif (staticData && staticData.outliersStatsCache && staticData.outliersStatsCache.value) {\n  const v = staticData.outliersStatsCache.value;\n  const cacheAgeS = staticData.outliersStatsCache.fetchedAt\n    ? Math.round((now - staticData.outliersStatsCache.fetchedAt) / 1000)\n    : null;\n  outliers_component = {\n    status: v.status || 'desconhecido',\n    n: typeof v.n === 'number' ? v.n : 0,\n    total_flags: typeof v.total_flags === 'number' ? v.total_flags : 0,\n    badge: v.badge || 'cinza',\n    cache_age_s: cacheAgeS,\n    cache_ttl_s: 60\n  };\n} else {\n  outliers_component = {\n    status: 'not_cached',\n    hint: 'Chamar GET /webhook/outliers-stats ao menos uma vez para popular o cache.'\n  };\n}\n\n// ── M-98: cache_efficiency (lê contadores populados por M-81) ──\nconst _susHits  = typeof staticData.susStatsHits    === 'number' ? staticData.susStatsHits    : 0;\nconst _susMiss  = typeof staticData.susStatsMisses  === 'number' ? staticData.susStatsMisses  : 0;\nconst _outlHits = typeof staticData.outliersStatsHits   === 'number' ? staticData.outliersStatsHits   : 0;\nconst _outlMiss = typeof staticData.outliersStatsMisses === 'number' ? staticData.outliersStatsMisses : 0;\nconst _susTotal  = _susHits  + _susMiss;\nconst _outlTotal = _outlHits + _outlMiss;\nconst _combTotal = _susTotal + _outlTotal;\n\nconst cache_efficiency = {\n  sus_hit_rate_pct:      _susTotal  > 0 ? Math.round(_susHits  * 100 / _susTotal)  : null,\n  sus_total_calls:       _susTotal,\n  sus_hits:              _susHits,\n  sus_misses:            _susMiss,\n  outliers_hit_rate_pct: _outlTotal > 0 ? Math.round(_outlHits * 100 / _outlTotal) : null,\n  outliers_total_calls:  _outlTotal,\n  outliers_hits:         _outlHits,\n  outliers_misses:       _outlMiss,\n  combined_hit_rate_pct: _combTotal > 0 ? Math.round((_susHits + _outlHits) * 100 / _combTotal) : null,\n  combined_total_calls:  _combTotal,\n  note: 'Acumulado desde último reinício do n8n (M-81 + M-98)'\n};\n\n// ── M-85: expand=metricas — lê snapshot do /metricas do Static Data ──\nlet metricas_component = null;\nif (expandMetricas) {\n  if (staticData && staticData.metricasLastSnapshot && staticData.metricasLastSnapshot.value) {\n    const mv = staticData.metricasLastSnapshot.value;\n    const mAgeS = staticData.metricasLastSnapshot.fetchedAt\n      ? Math.round((now - staticData.metricasLastSnapshot.fetchedAt) / 1000)\n      : null;\n    metricas_component = {\n      _snapshot_age_s: mAgeS,\n      _snapshot_note: 'Último snapshot do /metricas (gravado por M-85 no Metricas Code)',\n      total_interacoes:           mv.total_interacoes || null,\n      subset_analisado:           mv.subset_analisado || null,\n      latencia:                   mv.latencia || null,\n      top5_intencoes:             mv.top5_intencoes || null,\n      classificacao_ia_vs_regex:  mv.classificacao_ia_vs_regex || null,\n      selic_cache:                mv.selic_cache || null\n    };\n  } else {\n    metricas_component = {\n      status: 'not_cached',\n      hint: 'Chamar GET /webhook/metricas ao menos uma vez para popular o snapshot (M-85).'\n    };\n  }\n}\n\n// ── M-85: expand=rss — Static Data do Farol-Alertas não é acessível aqui ──\nlet rss_component = null;\nif (expandRss) {\n  rss_component = {\n    status: 'not_available',\n    hint: 'Dados RSS estão no Static Data do workflow Farol-Alertas (escopo separado). Consultar GET /webhook/rss-health diretamente.'\n  };\n}\n\n// ── overall_status (semáforo agregado) ──\n// Regras (do mais grave para o mais brando):\n//   erro     → qualquer componente com status='erro' (parsing/arquivo corrompido)\n//   degraded → selic stale OU outliers.badge='vermelho' OU sus.amostra_pequena\n//             OU algum componente not_cached (visibilidade incompleta)\n//   ok       → tudo fresco\nlet overall_status = 'ok';\nconst reasons = [];\n\nif (selic_component.status === 'stale') { overall_status = 'degraded'; reasons.push('selic_cache_stale'); }\nif (selic_component.status === 'empty') { reasons.push('selic_cache_empty'); if (overall_status === 'ok') overall_status = 'degraded'; }\n\nif (sus_component.status === 'erro') { overall_status = 'erro'; reasons.push('sus_erro'); }\nelse if (sus_component.status === 'amostra_pequena') { if (overall_status !== 'erro') overall_status = 'degraded'; reasons.push('sus_amostra_pequena'); }\nelse if (sus_component.status === 'not_cached') { if (overall_status === 'ok') overall_status = 'degraded'; reasons.push('sus_not_cached'); }\n\nif (outliers_component.status === 'erro') { overall_status = 'erro'; reasons.push('outliers_erro'); }\nelse if (outliers_component.badge === 'vermelho') { if (overall_status !== 'erro') overall_status = 'degraded'; reasons.push('outliers_badge_vermelho'); }\nelse if (outliers_component.badge === 'ambar') { if (overall_status === 'ok') overall_status = 'degraded'; reasons.push('outliers_badge_ambar'); }\nelse if (outliers_component.status === 'not_cached') { if (overall_status === 'ok') overall_status = 'degraded'; reasons.push('outliers_not_cached'); }\n\n// ── Montar components (inclui expand opcionais) ──\nconst components = {\n  selic:    selic_component,\n  sus:      sus_component,\n  outliers: outliers_component\n};\nif (expandMetricas) components.metricas = metricas_component;\nif (expandRss)      components.rss      = rss_component;\n\nreturn [{\n  json: {\n    overall_status:   overall_status,\n    timestamp:        new Date().toISOString(),\n    components:       components,\n    cache_efficiency: cache_efficiency,\n    reasons:          reasons,\n    expand_active:    _expandList.filter(function(x){ return x.length > 0; }),\n    workflow:         'TCC-BotFinanceiro-v3-FINAL',\n    version:          'v3',\n    uptime_note:      'n8n ok',\n    referencias:      ['Newman (2015)', 'Beyer et al. (2016)']\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2720,
+        5000
+      ],
+      "id": "farol-health-code-002",
+      "name": "Farol Health Code"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "name": "Cache-Control",
+                "value": "no-store, no-cache, must-revalidate"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        3024,
+        5000
+      ],
+      "id": "farol-health-respond-003",
+      "name": "Farol Health Respond"
+    },
+    {
+      "id": "metricas-http-001-farol",
+      "name": "Metricas HTTP",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2224,
+        3760
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://YOUR_PROJECT_REF.supabase.co/rest/v1/interacoes",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "YOUR_SUPABASE_ANON_KEY"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_SUPABASE_ANON_KEY"
+            }
+          ]
+        },
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "select",
+              "value": "latencia_ms,intencao,usou_ia,criado_em"
+            },
+            {
+              "name": "order",
+              "value": "criado_em.desc"
+            },
+            {
+              "name": "limit",
+              "value": "500"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "metricas-code-002-farol",
+      "name": "Metricas Code",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2464,
+        3760
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// ── Métricas: calcula P50/P90/P99, top intenções, IA vs regex ──\n// M-79: suporte a ?format=prom (Prometheus exposition format)\n// M-85: grava snapshot no Static Data para leitura por /farol-health?expand=metricas\nconst rows = $input.all().map(i => i.json);\nconst format = ($('Metricas Webhook').item.json.query || {}).format || 'json';\n\n// Latência\nconst latencias = rows.map(r => r.latencia_ms).filter(v => v != null).sort((a,b)=>a-b);\nlet latenciaStats = null;\nif (latencias.length > 0) {\n  const p = (pct) => latencias[Math.floor(latencias.length * pct / 100)];\n  latenciaStats = { p50: p(50), p90: p(90), p99: p(99), media: Math.round(latencias.reduce((s,v)=>s+v,0)/latencias.length), n: latencias.length };\n}\n\n// Top 5 intenções\nconst intentCount = {};\nrows.forEach(r => { if(r.intencao) intentCount[r.intencao] = (intentCount[r.intencao]||0)+1; });\nconst topIntencoes = Object.entries(intentCount).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([intencao,total])=>({intencao,total}));\n\n// IA vs regex\nconst total = rows.length;\nconst iaCount = rows.filter(r=>r.usou_ia===true).length;\nconst regexCount = rows.filter(r=>r.usou_ia===false).length;\nconst classificacao = [\n  { tipo:'ia',    total: iaCount,    pct: total ? Math.round(iaCount*100/total)    : 0 },\n  { tipo:'regex', total: regexCount, pct: total ? Math.round(regexCount*100/total) : 0 }\n];\n\n// Cache Selic\nconst sd = $getWorkflowStaticData('global');\nconst selicAge = sd.selicCacheTs ? Math.round((Date.now()-sd.selicCacheTs)/60000) : null;\n\n// ── M-85: gravar snapshot no Static Data para /farol-health?expand=metricas ──\nconst _snapshotValue = {\n  total_interacoes:           total,\n  subset_analisado:           total,\n  latencia:                   latenciaStats,\n  top5_intencoes:             topIntencoes,\n  classificacao_ia_vs_regex:  classificacao,\n  selic_cache: { age_min: selicAge, status: selicAge===null?'empty':selicAge<720?'fresh':'stale', cached_value: sd.selicAnual||null }\n};\nsd.metricasLastSnapshot = { value: _snapshotValue, fetchedAt: Date.now() };\n\n// ── Prometheus exposition format (M-79) ──\nif (format === 'prom') {\n  const lines = [\n    '# HELP farol_total_interacoes Total de interações processadas pelo Farol Financeiro',\n    '# TYPE farol_total_interacoes gauge',\n    `farol_total_interacoes{env=\"prod\"} ${total}`,\n    '# HELP farol_usou_ia_total Interações classificadas por IA',\n    '# TYPE farol_usou_ia_total gauge',\n    `farol_usou_ia_total{env=\"prod\"} ${iaCount}`,\n    '# HELP farol_usou_regex_total Interações classificadas por regex/fallback',\n    '# TYPE farol_usou_regex_total gauge',\n    `farol_usou_regex_total{env=\"prod\"} ${regexCount}`,\n  ];\n  if (latenciaStats) {\n    lines.push(\n      '# HELP farol_latencia_p50_ms Latência P50 das interações (ms)',\n      '# TYPE farol_latencia_p50_ms gauge',\n      `farol_latencia_p50_ms{env=\"prod\"} ${latenciaStats.p50}`,\n      '# HELP farol_latencia_p90_ms Latência P90 das interações (ms)',\n      '# TYPE farol_latencia_p90_ms gauge',\n      `farol_latencia_p90_ms{env=\"prod\"} ${latenciaStats.p90}`,\n      '# HELP farol_latencia_p99_ms Latência P99 das interações (ms)',\n      '# TYPE farol_latencia_p99_ms gauge',\n      `farol_latencia_p99_ms{env=\"prod\"} ${latenciaStats.p99}`,\n      '# HELP farol_latencia_media_ms Latência média das interações (ms)',\n      '# TYPE farol_latencia_media_ms gauge',\n      `farol_latencia_media_ms{env=\"prod\"} ${latenciaStats.media}`\n    );\n  }\n  if (selicAge !== null) {\n    lines.push(\n      '# HELP farol_selic_cache_age_min Idade do cache da taxa Selic (minutos)',\n      '# TYPE farol_selic_cache_age_min gauge',\n      `farol_selic_cache_age_min{env=\"prod\"} ${selicAge}`,\n      '# HELP farol_selic_valor_pct Taxa Selic anual atual em cache (%)',\n      '# TYPE farol_selic_valor_pct gauge',\n      `farol_selic_valor_pct{env=\"prod\"} ${sd.selicAnual || 0}`\n    );\n  }\n  topIntencoes.forEach(({intencao, total: cnt}) => {\n    lines.push(\n      `farol_intencao_total{env=\"prod\",intencao=\"${intencao}\"} ${cnt}`\n    );\n  });\n  lines.push('# EOF');\n  return [{ json: { _prom_format: true, _prom_body: lines.join('\\n') } }];\n}\n\n// ── JSON padrão ──\nreturn [{ json: {\n  status: 'ok',\n  timestamp: new Date().toISOString(),\n  metricas: _snapshotValue,\n  workflow: 'TCC-BotFinanceiro-v3-FINAL', versao: 'v5'\n}}];\n"
+      }
+    },
+    {
+      "id": "csv-http-001-farol",
+      "name": "Export CSV HTTP",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2224,
+        3920
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://YOUR_PROJECT_REF.supabase.co/rest/v1/interacoes",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "YOUR_SUPABASE_ANON_KEY"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_SUPABASE_ANON_KEY"
+            }
+          ]
+        },
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "select",
+              "value": "id_whatsapp,intencao,tom_emocional,nivel_usuario,latencia_ms,usou_ia,nota_feedback,criado_em"
+            },
+            {
+              "name": "order",
+              "value": "criado_em.desc"
+            },
+            {
+              "name": "limit",
+              "value": "500"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "csv-code-002-farol",
+      "name": "Export CSV Code",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2464,
+        3920
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// ── Export CSV: formata rows recebidas do HTTP Request ──\nconst rows = $input.all().map(i => i.json);\nconst header = 'id_whatsapp,intencao,tom_emocional,nivel_usuario,latencia_ms,usou_ia,nota_feedback,criado_em';\nconst escape = (v) => {\n  if (v === null || v === undefined) return '';\n  const s = String(v);\n  return s.includes(',') || s.includes('\"') || s.includes('\\n') ? `\"${s.replace(/\"/g,'\"\"')}\"` : s;\n};\nconst lines = rows.map(r =>\n  [r.id_whatsapp,r.intencao,r.tom_emocional,r.nivel_usuario,r.latencia_ms,r.usou_ia,r.nota_feedback,r.criado_em].map(escape).join(',')\n);\nconst csvContent = [header, ...lines].join('\\n');\nreturn [{ json: { csv_content: csvContent, total_registros: rows.length, gerado_em: new Date().toISOString() } }];\n"
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Parse Body (Test UI)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dados": {
+      "main": [
+        [
+          {
+            "node": "Filtro Mensagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filtro Mensagem": {
+      "main": [
+        [
+          {
+            "node": "Filtro Numero Autorizado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filtro Numero Autorizado": {
+      "main": [
+        [
+          {
+            "node": "Buscar Taxa Selic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar Usuario": {
+      "main": [
+        [
+          {
+            "node": "Usuario Existe?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Usuario Existe?": {
+      "main": [
+        [
+          {
+            "node": "Classificador IA",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Criar Usuario",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Criar Usuario": {
+      "main": [
+        [
+          {
+            "node": "Classificador IA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Roteador Central": {
+      "main": [
+        [
+          {
+            "node": "Switch Intencao",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch Intencao": {
+      "main": [
+        [
+          {
+            "node": "Montar Menu",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Buscar Stats Usuario",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Montar Onboarding",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Pedir Nivel",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Salvar Nivel JS",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Resposta Ferramenta",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Limpar Historico Usuario",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Buscar Historico Usuario",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Montar Feedback",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Montar Resposta Calculadora Geral",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Atualizar Nivel Usuario",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar Menu": {
+      "main": [
+        [
+          {
+            "node": "Unificador de Respostas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar Status": {
+      "main": [
+        [
+          {
+            "node": "Unificador de Respostas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar Onboarding": {
+      "main": [
+        [
+          {
+            "node": "Unificador de Respostas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedir Nivel": {
+      "main": [
+        [
+          {
+            "node": "Unificador de Respostas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Salvar Nivel JS": {
+      "main": [
+        [
+          {
+            "node": "Unificador de Respostas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resposta Ferramenta": {
+      "main": [
+        [
+          {
+            "node": "Unificador de Respostas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Verificar Output IA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Vertex Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redis Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unificador de Respostas": {
+      "main": [
+        [
+          {
+            "node": "Modo Producao?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Responder ao Webhook (Test UI)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Salvar Supabase",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Salvar Interacao",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar Taxa Selic": {
+      "main": [
+        [
+          {
+            "node": "Buscar Usuario",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vertex - Classificador": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Classificador IA",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classificador IA": {
+      "main": [
+        [
+          {
+            "node": "Roteador Central",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Body (Test UI)": {
+      "main": [
+        [
+          {
+            "node": "Dados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Modo Producao?": {
+      "main": [
+        [
+          {
+            "node": "Enviar WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limpar Redis": {
+      "main": [
+        [
+          {
+            "node": "Montar Resposta Esquecer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar Resposta Esquecer": {
+      "main": [
+        [
+          {
+            "node": "Unificador de Respostas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar WhatsApp": {
+      "main": [
+        [
+          {
+            "node": "Tem Grafico?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem Grafico?": {
+      "main": [
+        [
+          {
+            "node": "Enviar Imagem WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Buscar Historico Usuario": {
+      "main": [
+        [
+          {
+            "node": "Montar Resumo Pessoal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar Resumo Pessoal": {
+      "main": [
+        [
+          {
+            "node": "Unificador de Respostas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar Feedback": {
+      "main": [
+        [
+          {
+            "node": "Unificador de Respostas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar Stats Usuario": {
+      "main": [
+        [
+          {
+            "node": "Montar Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limpar Historico Usuario": {
+      "main": [
+        [
+          {
+            "node": "Limpar Redis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar Resposta Calculadora Geral": {
+      "main": [
+        [
+          {
+            "node": "Unificador de Respostas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verificar Output IA": {
+      "main": [
+        [
+          {
+            "node": "Unificador de Respostas",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Montar Fallback IA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar Fallback IA": {
+      "main": [
+        [
+          {
+            "node": "Unificador de Respostas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Atualizar Nivel Usuario": {
+      "main": [
+        [
+          {
+            "node": "Montar Resposta Nivel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar Resposta Nivel": {
+      "main": [
+        [
+          {
+            "node": "Unificador de Respostas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Healthcheck Webhook": {
+      "main": [
+        [
+          {
+            "node": "Healthcheck Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Healthcheck Code": {
+      "main": [
+        [
+          {
+            "node": "Healthcheck Respond",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Metricas Webhook": {
+      "main": [
+        [
+          {
+            "node": "Metricas HTTP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Export CSV Webhook": {
+      "main": [
+        [
+          {
+            "node": "Export CSV HTTP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SUS Stats Webhook": {
+      "main": [
+        [
+          {
+            "node": "SUS Stats Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SUS Stats Code": {
+      "main": [
+        [
+          {
+            "node": "SUS Stats Respond",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Outliers Stats Webhook": {
+      "main": [
+        [
+          {
+            "node": "Outliers Stats Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Outliers Stats Code": {
+      "main": [
+        [
+          {
+            "node": "Outliers Stats Respond",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Farol Health Webhook": {
+      "main": [
+        [
+          {
+            "node": "Farol Health Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Farol Health Code": {
+      "main": [
+        [
+          {
+            "node": "Farol Health Respond",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Metricas HTTP": {
+      "main": [
+        [
+          {
+            "node": "Metricas Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Export CSV HTTP": {
+      "main": [
+        [
+          {
+            "node": "Export CSV Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Metricas Code": {
+      "main": [
+        [
+          {
+            "node": "Metricas Respond",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Export CSV Code": {
+      "main": [
+        [
+          {
+            "node": "Export CSV Respond",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "d4e5f6a7-b8c9-0123-defg-456789abcdef",
+  "meta": {
+    "instanceId": "4b554cb7cc86e4e96e0b26f6c682f6c48117312c8d7a8c5d55c216d737edd5e6"
+  },
+  "id": "TCC-BotFinanceiro-v3-FINAL",
+  "tags": []
+}

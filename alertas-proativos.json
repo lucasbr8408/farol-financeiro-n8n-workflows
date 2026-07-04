@@ -1,0 +1,744 @@
+{
+  "name": "Farol-Alertas-Proativos-v1",
+  "nodes": [
+    {
+      "id": "cron-alertas-001",
+      "name": "Cron Horario",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        320
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "triggerAtHour": 0
+            }
+          ]
+        }
+      },
+      "settings": {
+        "continueOnFail": true
+      }
+    },
+    {
+      "id": "rss-alerta-1",
+      "name": "RSS Infomoney",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.1,
+      "position": [
+        460,
+        220
+      ],
+      "parameters": {
+        "url": "https://www.infomoney.com.br/feed/"
+      },
+      "continueOnFail": true
+    },
+    {
+      "id": "rss-alerta-2",
+      "name": "RSS Moneytimes",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.1,
+      "position": [
+        460,
+        340
+      ],
+      "parameters": {
+        "url": "https://www.moneytimes.com.br/feed/"
+      },
+      "continueOnFail": true
+    },
+    {
+      "id": "rss-alerta-3",
+      "name": "RSS Investnews",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.1,
+      "position": [
+        460,
+        460
+      ],
+      "parameters": {
+        "url": "https://investnews.com.br/feed/"
+      },
+      "continueOnFail": true
+    },
+    {
+      "id": "limit-alerta-1",
+      "name": "Limit1",
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        660,
+        220
+      ],
+      "parameters": {
+        "maxItems": 5
+      }
+    },
+    {
+      "id": "limit-alerta-2",
+      "name": "Limit2",
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        660,
+        340
+      ],
+      "parameters": {
+        "maxItems": 5
+      }
+    },
+    {
+      "id": "limit-alerta-3",
+      "name": "Limit3",
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        660,
+        460
+      ],
+      "parameters": {
+        "maxItems": 5
+      }
+    },
+    {
+      "id": "merge-alerta-001",
+      "name": "Merge Feeds",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        860,
+        340
+      ],
+      "parameters": {
+        "mode": "append"
+      }
+    },
+    {
+      "id": "filtrar-alerta-001",
+      "name": "Filtrar Ja Enviados",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1260,
+        340
+      ],
+      "parameters": {
+        "language": "javaScript",
+        "jsCode": "\n// Usa staticData para rastrear alertas já enviados (persiste entre execuções)\nconst staticData = $getWorkflowStaticData('global');\nconst enviados = new Set(staticData.alertasEnviados || []);\n\nconst artigos = $input.all();\nconst novos = artigos.filter(item => {\n  const link = (item.json.link || item.json.guid || '').trim();\n  return link && !enviados.has(link);\n});\n\nif (novos.length === 0) {\n  // Nada novo — encerrar fluxo graciosamente\n  return [{ json: { sem_novidades: true, pacote: '' } }];\n}\n\n// Montar pacote de texto para avaliação da IA\nlet pacote = '';\nfor (const item of novos.slice(0, 10)) {\n  const titulo = item.json.title || '';\n  const corpo  = (item.json.content || item.json.contentSnippet || '').substring(0, 500);\n  const link   = item.json.link || '';\n  pacote += `MANCHETE: ${titulo}\\nRESUMO: ${corpo}\\nLINK: ${link}\\n\\n`;\n}\n\nreturn [{ json: { sem_novidades: false, pacote, total_novos: novos.length } }];\n"
+      }
+    },
+    {
+      "id": "if-novidades-001",
+      "name": "Tem Novidades?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1460,
+        340
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.sem_novidades }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "vertex-alerta-001",
+      "name": "Google Vertex Alerta",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleVertex",
+      "typeVersion": 1,
+      "position": [
+        1700,
+        520
+      ],
+      "credentials": {
+        "googleApi": {
+          "id": "RZHl3CZPcY4KIbCf",
+          "name": "Google Service Account account 2"
+        }
+      },
+      "parameters": {
+        "projectId": {
+          "__rl": true,
+          "value": "tcc-agente-financeiro-490421",
+          "mode": "id"
+        },
+        "modelName": "gemini-2.5-flash",
+        "options": {
+          "temperature": 0.2,
+          "maxOutputTokens": 1200
+        }
+      }
+    },
+    {
+      "id": "llm-alerta-001",
+      "name": "IA Avalia Relevancia",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1700,
+        340
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "Você é um analista financeiro sênior avaliando notícias econômicas para alertas importantes.\n\nAnalise as manchetes abaixo e identifique SE ALGUMA delas é um evento de ALTO IMPACTO para investidores brasileiros.\n\nCritérios de ALTO IMPACTO (nota ≥ 8.5 para tem_alerta: true):\n- Decisão do Copom (Selic sobe/cai/mantém)\n- Resultado do IPCA ou inflação acima/abaixo das expectativas\n- Crise cambial (dólar > R$6,50 ou queda brusca)\n- Decisão do Fed (juros EUA)\n- Aprovação ou rejeição de reforma fiscal relevante\n- Crash ou crash iminente em bolsa (IBOVESPA -3% ou mais)\n- Notícia de recessão ou mudança de política econômica\n\nCritérios de REJEIÇÃO EXPLÍCITA — tem_alerta: false INDEPENDENTE da nota:\n- Notícias sobre eleições ou partidos políticos sem consequência fiscal direta e imediata\n- Esportes, futebol, olimpíadas ou qualquer conteúdo esportivo\n- Saúde pública, epidemias, medicina ou bem-estar sem impacto econômico direto e mensurável\n- Clima, desastres naturais ou meio-ambiente sem impacto fiscal/monetário direto\n- Entretenimento, cultura, celebridades, artes ou tecnologia de consumo\n- Política com crise de imagem mas sem consequência fiscal concreta\n- Qualquer notícia que não mude expectativas de inflação, câmbio, juros ou crescimento\n\nNOTÍCIAS PARA AVALIAR:\n{{ $json.pacote }}\n\nResponda SOMENTE com JSON válido (sem markdown):\n{\n  \"tem_alerta\": true/false,\n  \"nota_impacto\": 1-10,\n  \"manchete_principal\": \"título da notícia mais importante\",\n  \"link\": \"URL da notícia\",\n  \"resumo_alerta\": \"explicação em 2-3 frases do impacto para o investidor brasileiro\",\n  \"categoria\": \"SELIC|INFLACAO|CAMBIO|BOLSA|FISCAL|INTERNACIONAL|OUTRO\",\n  \"motivo_rejeicao\": \"preenchido SOMENTE se tem_alerta=false (ex: esportes, política sem impacto fiscal)\"\n}\n\nSe nenhuma notícia for de alto impacto econômico (nota < 8.5 OU critério de rejeição ativo), retorne tem_alerta: false.",
+        "options": {
+          "batching": {}
+        }
+      }
+    },
+    {
+      "id": "parse-alerta-001",
+      "name": "Processar Avaliacao IA",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1900,
+        340
+      ],
+      "parameters": {
+        "language": "javaScript",
+        "jsCode": "\nconst rawText = $input.first().json.text || '';\n\nlet avaliacao = null;\ntry {\n  const limpo = rawText.replace(/```json\\n?/g,'').replace(/```\\n?/g,'').trim();\n  avaliacao = JSON.parse(limpo);\n} catch(e) {\n  const match = rawText.match(/\\{[\\s\\S]*\\}/);\n  if (match) {\n    try { avaliacao = JSON.parse(match[0]); } catch(e2) {}\n  }\n}\n\n// ── M-55: threshold elevado de 8 → 8.5 ──\nif (!avaliacao || !avaliacao.tem_alerta || avaliacao.nota_impacto < 8.5) {\n  return [{ json: { enviar: false } }];\n}\n\nreturn [{ json: {\n  enviar: true,\n  nota_impacto: avaliacao.nota_impacto,\n  manchete: avaliacao.manchete_principal,\n  link: avaliacao.link || '',\n  resumo: avaliacao.resumo_alerta,\n  categoria: avaliacao.categoria || 'OUTRO'\n} }];\n"
+      }
+    },
+    {
+      "id": "if-enviar-001",
+      "name": "Deve Enviar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        2100,
+        340
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.enviar }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "buscar-usuarios-alerta",
+      "name": "Buscar Usuarios Ativos",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        2300,
+        240
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "1aJvHq76it7GsIRM",
+          "name": "Supabase account"
+        }
+      },
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "usuarios",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "ativo",
+              "condition": "eq",
+              "keyValue": "true"
+            },
+            {
+              "keyName": "onboarding_completo",
+              "condition": "eq",
+              "keyValue": "true"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "formatar-alerta-001",
+      "name": "Formatar Mensagem Alerta",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2500,
+        240
+      ],
+      "parameters": {
+        "language": "javaScript",
+        "jsCode": "\nconst alerta = $('Processar Avaliacao IA').first().json;\nconst usuario = $input.item.json;\nconst nivel = usuario.nivel || 'leigo';\nconst nome = usuario.nome || 'investidor';\n\nconst emojis = {\n  SELIC: '🏦', INFLACAO: '📈', CAMBIO: '💵',\n  BOLSA: '📉', FISCAL: '🏛️', INTERNACIONAL: '🌎', OUTRO: '⚡'\n};\nconst emoji = emojis[alerta.categoria] || '⚡';\n\nlet intro = '';\nif (nivel === 'leigo') {\n  intro = `Oi, *${nome}*! Aconteceu algo importante na economia que pode te afetar:`;\n} else if (nivel === 'intermediario') {\n  intro = `*${nome}*, alerta de mercado relevante para sua carteira:`;\n} else {\n  intro = `*${nome}*, evento de alto impacto (nota ${alerta.nota_impacto}/10):`;\n}\n\nconst mensagem = `${emoji} *ALERTA FAROL FINANCEIRO*\\n\\n${intro}\\n\\n` +\n  `*${alerta.manchete_principal || alerta.manchete || ''}*\\n\\n` +\n  `${alerta.resumo_alerta || alerta.resumo || ''}\\n\\n` +\n  (alerta.link ? `🔗 ${alerta.link}\\n\\n` : '') +\n  `_Use */menu* para calcular o impacto nos seus investimentos._`;\n\nreturn [{ json: { mensagem, chatId: usuario.id_whatsapp, session: usuario.session || 'default' } }];\n"
+      }
+    },
+    {
+      "id": "waha-alerta-001",
+      "name": "Enviar Alerta WhatsApp",
+      "type": "n8n-nodes-waha.WAHA",
+      "typeVersion": 202411,
+      "position": [
+        2700,
+        240
+      ],
+      "credentials": {
+        "wahaApi": {
+          "id": "1v0hycD41DczBthI",
+          "name": "WAHA account"
+        }
+      },
+      "parameters": {
+        "resource": "Chatting",
+        "operation": "Send Text",
+        "session": "={{ $json.session }}",
+        "chatId": "={{ $json.chatId }}",
+        "text": "={{ $json.mensagem }}",
+        "requestOptions": {}
+      },
+      "continueOnFail": true
+    },
+    {
+      "id": "marcar-enviado-001",
+      "name": "Marcar Alerta Enviado",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2900,
+        240
+      ],
+      "parameters": {
+        "language": "javaScript",
+        "jsCode": "\nconst staticData = $getWorkflowStaticData('global');\nconst link = $('Processar Avaliacao IA').first().json.link || '';\nif (link) {\n  const lista = staticData.alertasEnviados || [];\n  lista.push(link);\n  // Manter só os últimos 200 para não crescer infinitamente\n  staticData.alertasEnviados = lista.slice(-200);\n}\nreturn [{ json: { ok: true } }];\n"
+      }
+    },
+    {
+      "id": "webhook-alerta-test",
+      "name": "Webhook Test Alertas",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        240,
+        520
+      ],
+      "parameters": {
+        "path": "testar-alertas",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "responder-webhook-alerta",
+      "name": "Responder Webhook Alertas",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        2900,
+        440
+      ],
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $('Processar Avaliacao IA').first().json.enviar ? '✅ Alerta enviado: ' + $('Processar Avaliacao IA').first().json.manchete : '✓ Sem alertas relevantes nesta execução' }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              }
+            ]
+          }
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "id": "rss-health-log-001-farol",
+      "name": "RSS Health Log",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        340
+      ],
+      "parameters": {
+        "jsCode": "// ── M-59: Log de saúde dos feeds RSS no Static Data ──\n// Posicionado após Merge Feeds, antes de Filtrar Ja Enviados.\n// Se chegaram < 3 itens (= pelo menos 1 feed falhou), registra no\n// Workflow Static Data para diagnóstico. O healthcheck M-46 e o\n// endpoint /metricas M-56 podem expor esses contadores.\n// Passa todos os itens adiante sem modificação.\n\nconst staticData = $getWorkflowStaticData('global');\nconst items = $input.all();\nconst totalItens = items.length;\n\n// Inicializar contadores se ainda não existem\nif (staticData.rss_coleta_baixa_total === undefined) {\n  staticData.rss_coleta_baixa_total = 0;\n}\nif (staticData.rss_total_execucoes === undefined) {\n  staticData.rss_total_execucoes = 0;\n}\n\n// Incrementar total de execuções\nstaticData.rss_total_execucoes += 1;\nstaticData.rss_ultima_execucao_ts = Date.now();\nstaticData.rss_ultima_execucao_itens = totalItens;\n\n// Threshold: < 3 itens = coleta comprometida (cada feed entrega ~5 itens com Limit=5)\n// < 3 indica que 2 ou mais feeds falharam silenciosamente\nconst THRESHOLD_BAIXO = 3;\nif (totalItens < THRESHOLD_BAIXO) {\n  staticData.rss_coleta_baixa_total += 1;\n  staticData.rss_ultima_falha_ts = Date.now();\n  staticData.rss_ultima_falha_itens = totalItens;\n  // Log para n8n console (visível na execução do workflow)\n  console.warn(`[M-59] RSS coleta baixa: ${totalItens} itens. Total falhas: ${staticData.rss_coleta_baixa_total}`);\n}\n\n// Taxa de falha (para diagnóstico rápido)\nconst taxaFalha = staticData.rss_total_execucoes > 0\n  ? (staticData.rss_coleta_baixa_total / staticData.rss_total_execucoes * 100).toFixed(1)\n  : '0.0';\nstaticData.rss_taxa_falha_pct = parseFloat(taxaFalha);\n\n// Passa todos os itens adiante sem modificação\nreturn items;",
+        "mode": "runOnceForAllItems"
+      }
+    },
+    {
+      "id": "rss-health-wh-001-farol",
+      "name": "RSS Health Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        240,
+        720
+      ],
+      "parameters": {
+        "path": "rss-health",
+        "httpMethod": "GET",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "rss-health-code-002-farol",
+      "name": "RSS Health Code",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        720
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// ── M-61: Endpoint /rss-health — Retorna saúde dos feeds RSS ──\n// Lê os contadores gravados pelo nó RSS Health Log (M-59) no Static Data.\n// Acesso: GET http://localhost:5678/webhook/rss-health\n// Retorna: total execuções, taxa de falha, última falha, última execução.\n\nconst sd = $getWorkflowStaticData('global');\n\nconst totalExecucoes   = sd.rss_total_execucoes     || 0;\nconst coletaBaixa      = sd.rss_coleta_baixa_total   || 0;\nconst taxaFalhaPct     = sd.rss_taxa_falha_pct       || 0;\nconst ultimaFalhaTs    = sd.rss_ultima_falha_ts      || null;\nconst ultimaFalhaItens = sd.rss_ultima_falha_itens   || null;\nconst ultimaExecucao   = sd.rss_ultima_execucao_ts   || null;\nconst ultimaItens      = sd.rss_ultima_execucao_itens || null;\n\n// Avaliar status geral\nlet status = 'ok';\nif (totalExecucoes === 0) {\n  status = 'sem_dados';\n} else if (taxaFalhaPct >= 50) {\n  status = 'critico';\n} else if (taxaFalhaPct >= 20) {\n  status = 'degradado';\n}\n\nreturn [{\n  json: {\n    status,\n    timestamp: new Date().toISOString(),\n    rss: {\n      total_execucoes:     totalExecucoes,\n      coleta_baixa_total:  coletaBaixa,\n      taxa_falha_pct:      parseFloat(taxaFalhaPct.toFixed ? taxaFalhaPct.toFixed(1) : taxaFalhaPct),\n      ultima_falha_ts:     ultimaFalhaTs,\n      ultima_falha_itens:  ultimaFalhaItens,\n      ultima_execucao_ts:  ultimaExecucao,\n      ultima_execucao_itens: ultimaItens\n    },\n    nota: \"Coleta baixa = execucao com menos de 3 itens RSS coletados\"\n  }\n}];\n"
+      }
+    },
+    {
+      "id": "rss-health-respond-003-farol",
+      "name": "RSS Health Respond",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        800,
+        720
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Cron Horario": {
+      "main": [
+        [
+          {
+            "node": "RSS Infomoney",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "RSS Moneytimes",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "RSS Investnews",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Infomoney": {
+      "main": [
+        [
+          {
+            "node": "Limit1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Moneytimes": {
+      "main": [
+        [
+          {
+            "node": "Limit2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Investnews": {
+      "main": [
+        [
+          {
+            "node": "Limit3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit1": {
+      "main": [
+        [
+          {
+            "node": "Merge Feeds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit2": {
+      "main": [
+        [
+          {
+            "node": "Merge Feeds",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Limit3": {
+      "main": [
+        [
+          {
+            "node": "Merge Feeds",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Merge Feeds": {
+      "main": [
+        [
+          {
+            "node": "RSS Health Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filtrar Ja Enviados": {
+      "main": [
+        [
+          {
+            "node": "Tem Novidades?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem Novidades?": {
+      "main": [
+        [
+          {
+            "node": "IA Avalia Relevancia",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Google Vertex Alerta": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "IA Avalia Relevancia",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IA Avalia Relevancia": {
+      "main": [
+        [
+          {
+            "node": "Processar Avaliacao IA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Processar Avaliacao IA": {
+      "main": [
+        [
+          {
+            "node": "Deve Enviar?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deve Enviar?": {
+      "main": [
+        [
+          {
+            "node": "Buscar Usuarios Ativos",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder Webhook Alertas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar Usuarios Ativos": {
+      "main": [
+        [
+          {
+            "node": "Formatar Mensagem Alerta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Formatar Mensagem Alerta": {
+      "main": [
+        [
+          {
+            "node": "Enviar Alerta WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar Alerta WhatsApp": {
+      "main": [
+        [
+          {
+            "node": "Marcar Alerta Enviado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marcar Alerta Enviado": {
+      "main": [
+        [
+          {
+            "node": "Responder Webhook Alertas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook Test Alertas": {
+      "main": [
+        [
+          {
+            "node": "RSS Infomoney",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "RSS Moneytimes",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "RSS Investnews",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Health Log": {
+      "main": [
+        [
+          {
+            "node": "Filtrar Ja Enviados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Health Webhook": {
+      "main": [
+        [
+          {
+            "node": "RSS Health Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Health Code": {
+      "main": [
+        [
+          {
+            "node": "RSS Health Respond",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "versionId": "53e7fba0-d721-4628-a5f1-97f15e9b33f9",
+  "meta": {},
+  "id": "farol-alertas-v1",
+  "tags": []
+}

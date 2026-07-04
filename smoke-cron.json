@@ -1,0 +1,231 @@
+{
+  "name": "Farol-Smoke-Cron-v1",
+  "nodes": [
+    {
+      "id": "smoke-cron-001",
+      "name": "Cron Smoke 5h BRT",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -800,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 5 * * *"
+            }
+          ]
+        }
+      },
+      "settings": {
+        "continueOnFail": true
+      }
+    },
+    {
+      "id": "smoke-http-health-001",
+      "name": "Check Healthcheck",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -580,
+        300
+      ],
+      "continueOnFail": true,
+      "parameters": {
+        "method": "GET",
+        "url": "http://n8n:5678/webhook/healthcheck",
+        "options": {
+          "timeout": 15000
+        }
+      }
+    },
+    {
+      "id": "smoke-http-metricas-001",
+      "name": "Check Metricas",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -360,
+        300
+      ],
+      "continueOnFail": true,
+      "parameters": {
+        "method": "GET",
+        "url": "http://n8n:5678/webhook/metricas",
+        "options": {
+          "timeout": 15000
+        }
+      }
+    },
+    {
+      "id": "smoke-http-sus-001",
+      "name": "Check SUS Stats",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -140,
+        300
+      ],
+      "continueOnFail": true,
+      "parameters": {
+        "method": "GET",
+        "url": "http://n8n:5678/webhook/sus-stats",
+        "options": {
+          "timeout": 15000
+        }
+      }
+    },
+    {
+      "id": "smoke-code-avaliar-001",
+      "name": "Avaliar Resultados Smoke",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        80,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// M-90 — Avalia os 3 checks de smoke e monta mensagem de alerta\n// O Code node NAO faz chamadas HTTP — apenas le os outputs dos nos anteriores.\n\nconst endpoints = [\n  { nome: '/healthcheck', noRef: 'Check Healthcheck' },\n  { nome: '/metricas',    noRef: 'Check Metricas' },\n  { nome: '/sus-stats',   noRef: 'Check SUS Stats' },\n];\n\nconst resultados = [];\nfor (const ep of endpoints) {\n  let dados;\n  try {\n    dados = $node[ep.noRef].json;\n  } catch (e) {\n    dados = { error: 'Nao foi possivel ler o resultado do no: ' + e.message };\n  }\n\n  // Detecta falha: campo 'error' presente OU statusCode >= 400\n  const temErro = dados.error !== undefined ||\n    (typeof dados.statusCode === 'number' && dados.statusCode >= 400);\n\n  const detalhe = temErro\n    ? (dados.error || ('HTTP ' + (dados.statusCode || '?')))\n    : 'ok';\n\n  resultados.push({ endpoint: ep.nome, ok: !temErro, detalhe });\n}\n\nconst falhas = resultados.filter(r => !r.ok);\nconst tem_falha = falhas.length > 0;\n\nconst agora = new Date();\nconst ts = agora.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });\n\nconst linhas = resultados.map(r => `${r.ok ? '\\u2705' : '\\u274c'} ${r.endpoint}: ${r.detalhe}`);\n\nconst mensagem = tem_falha\n  ? `\\ud83d\\udea8 *Farol Financeiro \\u2014 Alerta Smoke (${ts})*\\n\\nEndpoints com problema:\\n\\n${linhas.join('\\n')}\\n\\nVerifique o n8n imediatamente.`\n  : `\\u2705 *Farol Financeiro \\u2014 Smoke OK (${ts})*\\n\\nTodos os endpoints responderam:\\n\\n${linhas.join('\\n')}`;\n\nreturn [\n  {\n    json: {\n      tem_falha,\n      total_checks: resultados.length,\n      falhas: falhas.length,\n      resultados,\n      mensagem,\n      timestamp_brt: ts,\n    }\n  }\n];"
+      }
+    },
+    {
+      "id": "smoke-if-falha-001",
+      "name": "IF Tem Falha Smoke",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        300,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.tem_falha }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "smoke-waha-alerta-001",
+      "name": "WAHA Alerta Admin",
+      "type": "n8n-nodes-waha.WAHA",
+      "typeVersion": 202411,
+      "position": [
+        520,
+        200
+      ],
+      "continueOnFail": true,
+      "credentials": {
+        "wahaApi": {
+          "id": "1v0hycD41DczBthI",
+          "name": "WAHA account"
+        }
+      },
+      "parameters": {
+        "resource": "Chatting",
+        "operation": "Send Text",
+        "session": "default",
+        "chatId": "AUTHORIZED_NUMBER_1@c.us",
+        "text": "={{ $json.mensagem }}",
+        "requestOptions": {}
+      }
+    }
+  ],
+  "connections": {
+    "Cron Smoke 5h BRT": {
+      "main": [
+        [
+          {
+            "node": "Check Healthcheck",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Healthcheck": {
+      "main": [
+        [
+          {
+            "node": "Check Metricas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Metricas": {
+      "main": [
+        [
+          {
+            "node": "Check SUS Stats",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check SUS Stats": {
+      "main": [
+        [
+          {
+            "node": "Avaliar Resultados Smoke",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avaliar Resultados Smoke": {
+      "main": [
+        [
+          {
+            "node": "IF Tem Falha Smoke",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF Tem Falha Smoke": {
+      "main": [
+        [
+          {
+            "node": "WAHA Alerta Admin",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "versionId": "smoke-cron-v1-2026-05-14",
+  "meta": {
+    "instanceId": "4b554cb7cc86e4e96e0b26f6c682f6c48117312c8d7a8c5d55c216d737edd5e6",
+    "templateCredsSetupCompleted": true
+  },
+  "id": "farol-smoke-cron-v1",
+  "tags": []
+}

@@ -1,0 +1,740 @@
+{
+  "name": "Farol - Envio de Noticias v3",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 */3 * * *"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -992,
+        -112
+      ],
+      "id": "e16e4ca4-40c6-4750-86f8-c385a972ee98",
+      "name": "Schedule Trigger",
+      "settings": {
+        "continueOnFail": true
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://www.infomoney.com.br/feed/",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        -752,
+        -272
+      ],
+      "id": "60a7e761-dc27-4e6e-b15b-7f0e9645b539",
+      "name": "RSS Read",
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "url": "https://www.moneytimes.com.br/feed/",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        -752,
+        -112
+      ],
+      "id": "9cd4d798-a99a-4595-9ee1-d1850ddbf66a",
+      "name": "RSS Read1",
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "url": "https://investnews.com.br/feed/",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        -752,
+        80
+      ],
+      "id": "ef410392-f18e-4b84-9d53-7d46821f4d84",
+      "name": "RSS Read2",
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "maxItems": 5
+      },
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        -272
+      ],
+      "id": "01a03c2d-5f16-47d5-bd37-9da43390c585",
+      "name": "Limit"
+    },
+    {
+      "parameters": {
+        "maxItems": 5
+      },
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        -576,
+        -112
+      ],
+      "id": "752d143a-4e2c-4c8b-8400-70843124d01d",
+      "name": "Limit1"
+    },
+    {
+      "parameters": {
+        "maxItems": 5
+      },
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        -576,
+        80
+      ],
+      "id": "39f63f2c-0a6f-4099-b221-4bcc4cda1892",
+      "name": "Limit2"
+    },
+    {
+      "parameters": {
+        "numberInputs": 5
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -368,
+        -128
+      ],
+      "id": "75559944-485c-46c8-b114-b21773ff6ee6",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "jsCode": "let noticias = \"\";\nfor (let item of $input.all()) {\n  // Usa 'content' (corpo completo) se disponível, senão 'contentSnippet' (resumo curto)\n  const corpo = (item.json.content || item.json.contentSnippet || item.json.summary || '').substring(0, 2000);\n  noticias += \"Manchete: \" + (item.json.title || '') + \"\\n\";\n  noticias += \"Conteudo: \" + corpo + \"\\n\";\n  noticias += \"Link: \" + (item.json.link || item.json.guid || '') + \"\\n\\n\";\n}\nreturn [{ json: { pacote_de_noticias: noticias } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -176,
+        -112
+      ],
+      "id": "14bde450-99ee-485b-baf7-32d0a77dd06a",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "usuarios",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "ativo",
+              "condition": "eq",
+              "keyValue": "true"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -480,
+        -432
+      ],
+      "id": "a6c463fb-eb01-448d-b465-72e89ec703ea",
+      "name": "Buscar Usuarios Ativos",
+      "credentials": {
+        "supabaseApi": {
+          "id": "1aJvHq76it7GsIRM",
+          "name": "Supabase account"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Voce e o *Farol Financeiro*, um curador de noticias financeiras para WhatsApp.\n\n━━━ PERFIL DO USUARIO ━━━\nNome: {{ $json.nome }}\nNivel: {{ $json.nivel }}\nUltima manchete enviada a ele: {{ ($json.ultima_noticia_enviada || '').split('\\n')[0] || 'nenhuma' }}\n\n━━━ SUA TAREFA ━━━\n1. Leia o pacote de noticias abaixo\n2. Escolha A MAIS RELEVANTE E IMPACTANTE para o brasileiro comum\n3. Classifique em: URGENTE | MERCADO | ECONOMIA | INTERNACIONAL | COMPORTAMENTAL\n4. EVITE o tema da ultima manchete enviada ao usuario\n5. Se nenhuma noticia for relevante o suficiente, responda exatamente: IGNORAR\n\n━━━ FORMATO OBRIGATORIO (5 elementos) ━━━\n[Abertura que prenda a atencao — 1 frase impactante]\n\n[Contexto em 2-3 frases. Explique o que aconteceu.]\n\n[Impacto pratico para o usuario — o que isso muda no bolso/vida dele?]\n\n[Acao concreta: o que ele pode fazer com essa informacao agora?]\n\n🔗 [COLE AQUI O LINK EXATO DO CAMPO Link do pacote - NUNCA invente um link]\n\n━━━ REGRAS DE LINGUAGEM ━━━\n• leigo: sem jargoes. Se usar termo tecnico, explique em seguida entre parenteses\n• intermediario: use termos, foque na analise e oportunidade\n• avancado: direto ao ponto, pode mencionar implicacoes e estrategias\n\nSempre:\n• Maximo 250 palavras no total\n• Use *negrito* para numeros e conceitos-chave\n• Maximo 2 emojis por mensagem\n• Tom: analista que se importa, nao jornalista sensacionalista\n• NUNCA recomende compra/venda de ativos especificos\n\n━━━ PACOTE DE NOTICIAS ━━━\n{{ $('Code in JavaScript').item.json.pacote_de_noticias }}",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        48,
+        -112
+      ],
+      "id": "c78e3972-f27c-4691-b514-ade52d4fdd2f",
+      "name": "Basic LLM Chain",
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "projectId": {
+          "__rl": true,
+          "value": "tcc-agente-financeiro-490421",
+          "mode": "id"
+        },
+        "options": {
+          "temperature": 0.5,
+          "maxOutputTokens": 2000
+        },
+        "modelName": "gemini-2.5-flash"
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleVertex",
+      "typeVersion": 1,
+      "position": [
+        48,
+        160
+      ],
+      "id": "92581c69-c31b-48ac-a56a-52b380bd28ba",
+      "name": "Google Vertex Chat Model",
+      "credentials": {
+        "googleApi": {
+          "id": "RZHl3CZPcY4KIbCf",
+          "name": "Google Service Account account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "check-ignorar",
+              "leftValue": "={{ ($('Basic LLM Chain').item.json.text || '').trim() }}",
+              "rightValue": "IGNORAR",
+              "operator": {
+                "type": "string",
+                "operation": "startsWith"
+              }
+            },
+            {
+              "id": "check-muito-curto",
+              "leftValue": "={{ ($('Basic LLM Chain').item.json.text || '').length }}",
+              "rightValue": 50,
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        320,
+        -112
+      ],
+      "id": "5b6905bf-4d67-4e00-b843-00f5dd5c1dcc",
+      "name": "Filtro Qualidade",
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "resource": "Chatting",
+        "operation": "Send Text",
+        "session": "={{ $('Buscar Usuarios Ativos').item.json.session || 'default' }}",
+        "chatId": "={{ $('Buscar Usuarios Ativos').item.json.id_whatsapp }}",
+        "text": "={{ $('Basic LLM Chain').item.json.text }}",
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-waha.WAHA",
+      "typeVersion": 202411,
+      "position": [
+        560,
+        -112
+      ],
+      "id": "9f67ebbe-9a81-491c-b109-5a71a674fa78",
+      "name": "Send a text message",
+      "continueOnFail": true,
+      "credentials": {
+        "wahaApi": {
+          "id": "1v0hycD41DczBthI",
+          "name": "WAHA account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "usuarios",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id_whatsapp",
+              "condition": "eq",
+              "keyValue": "={{ $('Buscar Usuarios Ativos').item.json.id_whatsapp }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "ultima_noticia_enviada",
+              "fieldValue": "={{ new Date().toISOString() }}"
+            },
+            {
+              "fieldId": "ultima_noticia_timestamp",
+              "fieldValue": "={{ new Date().toISOString() }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        784,
+        -112
+      ],
+      "id": "1099de4b-9deb-4b8d-a61c-8638f2e61c8e",
+      "name": "Salvar no Supabase",
+      "credentials": {
+        "supabaseApi": {
+          "id": "1aJvHq76it7GsIRM",
+          "name": "Supabase account"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// ===== DEDUP PERSISTENTE COM STATIC DATA =====\n// Marca todos os artigos desta execução como vistos AGORA,\n// evitando reenvio nos próximos ciclos de 3 horas.\nconst staticData = $getWorkflowStaticData('global');\nif (!staticData.linksEnviados) staticData.linksEnviados = [];\nconst enviados = new Set(staticData.linksEnviados);\n\nconst artigos = $input.all();\n\n// Separar novos dos já vistos\nconst novos = artigos.filter(item => {\n  const link = (item.json.link || item.json.guid || '').trim();\n  return link && !enviados.has(link);\n});\n\nconsole.log('[Dedup] Total:', artigos.length, '| Novos:', novos.length, '| Cache:', enviados.size);\n\n// Marcar TODOS os artigos desta execução como vistos (impede reenvio nas próximas 3h)\nconst linksNovos = artigos\n  .map(item => (item.json.link || item.json.guid || '').trim())\n  .filter(Boolean);\nstaticData.linksEnviados = [...new Set([...staticData.linksEnviados, ...linksNovos])];\n// Limitar cache a 500 entradas (descarta os mais antigos)\nif (staticData.linksEnviados.length > 500) {\n  staticData.linksEnviados = staticData.linksEnviados.slice(-500);\n}\n\n// Se quase tudo já foi visto, retorna os 3 mais recentes pra não ficar sem conteúdo\nconst resultado = novos.length >= 2 ? novos : artigos.slice(0, 3);\nreturn resultado;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -16,
+        -112
+      ],
+      "id": "dedup001-2233-4455-6677-8899aabbccdd",
+      "name": "Filtrar Duplicadas",
+      "notes": "Filtra artigos já enviados usando Static Data persistente do n8n. Mantém cache de até 500 links.",
+      "continueOnFail": true
+    },
+    {
+      "id": "wh-test-noticias",
+      "name": "Webhook Test Noticias",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -992,
+        120
+      ],
+      "webhookId": "farol-test-noticias-2026",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "test-noticias",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "resp-test-noticias",
+      "name": "Responder Webhook Noticias",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        560,
+        100
+      ],
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ JSON.stringify({ resposta: $('Basic LLM Chain').item.json.text || '(noticia nao gerada)' }) }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              }
+            ]
+          }
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "url": "https://feeds.folha.uol.com.br/mercado/rss091.xml",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        -752,
+        272
+      ],
+      "id": "aa100001-faro-rss3-folha-mercado-2026",
+      "name": "RSS Read3",
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "url": "https://agenciabrasil.ebc.com.br/rss/economia/feed.xml",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        -752,
+        464
+      ],
+      "id": "aa100002-faro-rss4-agencia-brasil-2026",
+      "name": "RSS Read4",
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "maxItems": 5
+      },
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        -576,
+        272
+      ],
+      "id": "aa100003-faro-limit3-folha-2026",
+      "name": "Limit3"
+    },
+    {
+      "parameters": {
+        "maxItems": 5
+      },
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        -576,
+        464
+      ],
+      "id": "aa100004-faro-limit4-agencia-2026",
+      "name": "Limit4"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "RSS Read",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "RSS Read1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "RSS Read2",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "RSS Read3",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "RSS Read4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Read": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Read1": {
+      "main": [
+        [
+          {
+            "node": "Limit1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Read2": {
+      "main": [
+        [
+          {
+            "node": "Limit2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit1": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Limit2": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Filtrar Duplicadas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Buscar Usuarios Ativos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar Usuarios Ativos": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Vertex Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Filtro Qualidade",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filtro Qualidade": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Responder Webhook Noticias",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message": {
+      "main": [
+        [
+          {
+            "node": "Salvar no Supabase",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filtrar Duplicadas": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook Test Noticias": {
+      "main": [
+        [
+          {
+            "node": "RSS Read",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "RSS Read1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "RSS Read2",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "RSS Read3",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "RSS Read4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Read3": {
+      "main": [
+        [
+          {
+            "node": "Limit3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Read4": {
+      "main": [
+        [
+          {
+            "node": "Limit4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit3": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Limit4": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 4
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "c5dd3534-d2e1-4f39-a1ed-f8b751ad9fd5",
+  "meta": {
+    "instanceId": "4b554cb7cc86e4e96e0b26f6c682f6c48117312c8d7a8c5d55c216d737edd5e6"
+  },
+  "id": "8fjtIeQguMpGe4ua",
+  "tags": []
+}
